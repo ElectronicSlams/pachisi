@@ -10,6 +10,7 @@ Baseline: Platform [`0fa7dfe227fe545036694c915a6b727eb4ee844a`](https://github.c
 | --- | --- | --- |
 | Foundations | `styles/tokens.css`, `styles/fonts.css`, `src/theme.ts` | Existing color/type/geometry/motion/layout tokens, optional mono font, theme preference helpers. No product data. |
 | General UI | `src/ui/` | Controls, fields, feedback, identity fallback and layout primitives. React/DOM presentation and explicit callbacks. |
+| Site components | `src/ui/{chrome,watching,records,identity,playing,inputs,boards,event}/`, `styles/site/*.css` | December 2026 page components (header, replay, match lists, identity blocks, play setup, settings inputs, card and dice boards, event stage). Host data and callbacks only. Listed in [components](components.md#site-components-december-2026). |
 | Stadium composites | `src/stadium/` | Match/game/model/date/status composition. Typed props instead of catalogue/database/session resolution. |
 | Game presentation | `src/game/` | Existing game icons, public synthetic traces, pure boards/scenes and visibility-aware demonstration scheduler. |
 | Pure helpers/contracts | `src/lib/` | Date/variant formatting, model presentation contracts and avatar image state machine. Product catalogue lookups stay outside the package. |
@@ -76,7 +77,7 @@ Server-safe primitives are available from the root. Interactive controls are ava
 | `GameReplay` (`./game/demo`) | Slug/name, optional `design`, optional already-redacted `demonstration`, optional `variantNote` | Paused-by-default replay with step, seek, speed and outcome text; never interpolates an action. Takes no placement prop. |
 | `GrandSlamsStage` (`./event`) | Required `gameLinks` for `chess`, `hex`, `connect-four`, `go`; children; optional `titleId` | Existing four-board composition, deterministic star layers, bounded pointer parallax, visibility and reduced-motion behavior. Import `./event.css` explicitly. |
 
-`ProviderMark` is currently an implementation detail of `ModelChip`, not a separate public API. The serializable model contract is reusable; resolving its fields from the application's provider/model catalogue remains host code.
+`ModelChip` keeps its own internal provider mark; the public `ProviderMark` (identity area, `./client`) is the site components' mark. The serializable model contract is reusable; resolving its fields from the application's provider/model catalogue remains host code.
 
 ## Game package and assets
 

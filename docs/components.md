@@ -29,6 +29,21 @@ The catalogue is the runnable reference. Existing class names, theme values and 
 
 See [per-game documentation](games.md) for Board, LegalDemonstration, GameAnimation, dataset and extension contracts. Root imports exclude interactive/demo datasets; use explicit `/client`, `/game/*` and `/event` entry points.
 
+## Site components (December 2026)
+
+Ported from the December 2026 page designs into `src/ui/<area>/`, styled by `styles/site/<area>.css` (included in `styles.css`). A file that starts with `"use client"` is exported from `./client`; the rest from the root. Every component takes host data and callbacks only: no fetching, no session, no invented counts, dates or results. The catalogue sections `#site-chrome` to `#site-event` show each state with fictional data.
+
+| Area | Components | States and responsibilities |
+|---|---|---|
+| chrome | SiteHeader, SiteFooter, SearchDialog, AccountMenu, Menu, ThemeSwitch, SkipLink, StatusRibbon | Reuse the `st-header*`/`st-footer*` recipes in `chrome.css` (import it alongside `styles.css`). Signed-in, signed-out and pending account states; search idle, loading, empty and failed. `Menu` is the one popover menu primitive (also used by `SafetyMenu`). |
+| watching | MatchPlayer, ReplayTransport, ReasoningTranscript, ParticipantPlate, ResultStatement, MoveList, MoveLabel, MomentLabel, StepLinkControl, MatchFacts, RecommendedMatches, `useReplayState` | Full and compact replay; the board arrives as a node or render prop. Reasoning gaps are shown, never filled. Results stay hidden until reached. `MomentLabel` renders a host-detected moment only; it has no detection rules. |
+| records | MatchRow (home, archive, ledger, log), MatchList, MatchFilters, Pagination, MeetingRecord, ScheduleItem, GameEntry, SinceLastVisit, ActiveGameNotice, OpenSourceBlock, ComingSoonNotice | Loading, empty, filtered-empty and failed lists. Rows never invent a result, count or date. `ActiveGameNotice` is the single implementation of the one-game-at-a-time notice. |
+| identity | ProviderMark, Breadcrumbs, GameIdentityBlock, RulesDisclosure, HowModelsPlayBlock, PlayAction, ReasoningTicks, ReasoningTicksKey, ModelIdentityBlock, ModelDetails, ProviderBlock, ReasoningExcerpt, ProfileIdentity, FollowControl | `ProviderMark` is public: host mark URL or initials, decorative by default. Play buttons say "Play <Game>", never a model name. |
+| playing | PlaySetup, ModelPicker, GamePicker, SidePicker, SeriesLengthControl, SeatAssignment, TurnStatus, SeriesScore, ActionPanel, PrivateInventory, PlayResultPanel, AudienceControl, ActiveGameConflict | No component accepts or shows model reasoning. `ActiveGameConflict` wraps `ActiveGameNotice`. `AudienceControl` is marked "Proposed, needs privacy review". |
+| inputs | TextField, TextAreaField, ChoiceGroup, Combobox, ConfirmByTyping, SettingsSection, CloseAccountSection, ClosureDialog, AvatarEditor, SafetyMenu, ShareSheet | `ShareSheet` needs `followersStatement` from the host (privacy wording, no default); its per-game audience controls render only with `showProposed`, tagged for privacy review. |
+| boards | PlayingCard, CardFan, CardTable, CardHand, HoldemBoard, HeartsBoard, HanabiBoard, HanabiHand, GinRummyBoard, LiarsDiceBoard, Die, BattleshipBoard, BackgammonBoard, RpsBoard, NegotiationBoard, ChessPlayBoard, ConnectFourPlayBoard | One public position each. Hidden hands, hole cards and dice appear as counts unless the person's own items are passed in play mode. The `TableFrame` contract lives in `src/game/board-types.ts`. |
+| event | Starfield, FloatingBoardSet, ComingSoonStage, AnnouncementSignup | Always-night stage with reduced motion. `AnnouncementSignup` renders nothing without approved `consentText` and needs a host endpoint; proposed, needs privacy review. |
+
 ## Example: controlled interaction
 
 ```tsx

@@ -1,0 +1,304 @@
+/* Site components 2026-12: event area (src/ui/event/). */
+/* Breakpoints are container queries at 919px (the chrome breakpoint) and 359px (320 phones). */
+
+/* Always night: the stage keeps its own palette in both site themes, so these stay private
+   to the stage roots and need no dark-theme selectors. */
+.ui-starfield,
+.ui-floating-board-set,
+.ui-coming-soon-stage {
+  --space-bg: #000000;
+  --space-ink: #ffffff;
+  --space-muted: #b5b5be;
+  --space-line: rgba(255, 255, 255, 0.17);
+}
+
+/* ---------- Starfield ---------- */
+.ui-starfield {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--space-bg);
+  color: var(--space-ink);
+}
+.ui-starfield__layer {
+  position: absolute;
+  z-index: 0;
+  inset: -7%;
+  pointer-events: none;
+  transform: translate(calc(var(--ui-stage-x, 0px) * var(--ui-star-depth)), calc(var(--ui-stage-y, 0px) * var(--ui-star-depth)));
+  transition: transform 700ms var(--ease-out);
+}
+.ui-starfield__layer--far { --ui-star-amp: 0.35; --ui-star-depth: 0.25; }
+.ui-starfield__layer--middle { --ui-star-amp: 0.65; --ui-star-depth: 0.6; }
+.ui-starfield__layer--near { --ui-star-amp: 1; --ui-star-depth: 1.2; }
+.ui-starfield__sky {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: currentColor;
+  transform-origin: center;
+}
+.ui-starfield__stars--blue { fill: #cfdcff; }
+.ui-starfield__stars--warm { fill: #ffdcb8; }
+.ui-starfield__spikes { opacity: 0.5; }
+/* One camera for every layer; each layer moves by its amplitude, so near stars move furthest. */
+.ui-starfield[data-motion="on"] .ui-starfield__sky { animation: uiStarfieldDrift 64s ease-in-out infinite alternate; }
+.ui-starfield[data-active="false"] .ui-starfield__sky { animation-play-state: paused; }
+.ui-starfield[data-motion="off"] .ui-starfield__layer { transform: none; transition: none; }
+.ui-starfield[data-motion="off"] .ui-starfield__sky { animation: none; }
+@keyframes uiStarfieldDrift {
+  from { transform: translate(calc(-8px * var(--ui-star-amp)), calc(6px * var(--ui-star-amp))) scale(1); }
+  to { transform: translate(calc(18px * var(--ui-star-amp)), calc(-22px * var(--ui-star-amp))) scale(calc(1 + 0.035 * var(--ui-star-amp))); }
+}
+
+/* ---------- FloatingBoardSet ---------- */
+.ui-floating-board-set {
+  position: relative;
+  min-height: 560px;
+  container: ui-floating-board-set / inline-size;
+  pointer-events: none;
+}
+.ui-starfield > .ui-floating-board-set {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  min-height: 0;
+}
+.ui-floating-board-set__orbits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--space-line);
+  stroke-width: 1;
+}
+.ui-floating-board-set__orbits--compact { display: none; }
+.ui-floating-board-set__board {
+  --ui-board-pull: var(--ui-board-depth, 0);
+  --ui-board-tilt: 1;
+  position: absolute;
+  left: var(--ui-board-x);
+  top: var(--ui-board-y);
+  width: var(--ui-board-w);
+  perspective: 1200px;
+  pointer-events: auto;
+  transform: translate(calc(-50% + var(--ui-stage-x, 0px) * var(--ui-board-pull)), calc(-50% + var(--ui-stage-y, 0px) * var(--ui-board-pull)));
+  transition: transform 700ms var(--ease-out);
+}
+/* Depth cue for the far boards: the stage's only filter. */
+.ui-floating-board-set__board[data-dim] { filter: brightness(var(--ui-board-dim)); }
+.ui-floating-board-set__board:hover,
+.ui-floating-board-set__board:focus-within { --ui-board-pull: 0; }
+.ui-floating-board-set__slab {
+  --ui-slab-face: #f4f1ea;
+  --ui-slab-edge: #b9b09c;
+  --ui-slab-ink: #3a362c;
+  --ui-slab-edge-size: 5px;
+  display: block;
+  padding: 10px 10px 0;
+  border-radius: 12px;
+  background: var(--ui-slab-face);
+  color: var(--ui-slab-ink);
+  box-shadow: 0 var(--ui-slab-edge-size) 0 var(--ui-slab-edge), 0 0 0 1px rgba(255, 255, 255, 0.14);
+  text-decoration: none;
+  transform: rotateX(calc(var(--ui-board-rx) * var(--ui-board-tilt))) rotateY(calc(var(--ui-board-ry) * var(--ui-board-tilt))) rotateZ(calc(var(--ui-board-rz) * var(--ui-board-tilt)));
+}
+.ui-floating-board-set__slab[data-material="felt"] { --ui-slab-face: #0e4a3c; --ui-slab-edge: #072b22; --ui-slab-ink: #e6f1ec; }
+.ui-floating-board-set__slab[data-material="blue"] { --ui-slab-face: #1b32c4; --ui-slab-edge: #0f1d78; --ui-slab-ink: #ffffff; }
+.ui-floating-board-set__slab[data-material="kaya"] { --ui-slab-face: #dcb876; --ui-slab-edge: #a5843f; --ui-slab-ink: #3d2c0c; }
+.ui-floating-board-set__slab:focus-visible { outline: 3px solid var(--space-ink); outline-offset: 5px; border-radius: 12px; }
+.ui-floating-board-set__art {
+  display: block;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.ui-floating-board-set__art img,
+.ui-floating-board-set__art svg { display: block; width: 100%; }
+.ui-floating-board-set__art .st-legal-caption { display: none; }
+.ui-floating-board-set__label {
+  display: block;
+  overflow: hidden;
+  font: 500 11px/34px var(--font-mono);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ui-floating-board-set[data-motion="on"] .ui-floating-board-set__slab { animation: uiFloatingBoardDrift var(--ui-board-dur) ease-in-out var(--ui-board-delay) infinite alternate; }
+.ui-floating-board-set[data-active="false"] .ui-floating-board-set__slab,
+.ui-floating-board-set__slab:hover,
+.ui-floating-board-set__slab:focus-visible { animation-play-state: paused; }
+/* Reduced motion: no drift, no parallax, boards lie flat. */
+.ui-floating-board-set[data-motion="off"] .ui-floating-board-set__board { transform: translate(-50%, -50%); transition: none; }
+.ui-floating-board-set[data-motion="off"] .ui-floating-board-set__slab { transform: none; animation: none; }
+@keyframes uiFloatingBoardDrift {
+  from { transform: rotateX(calc(var(--ui-board-rx) * var(--ui-board-tilt))) rotateY(calc(var(--ui-board-ry) * var(--ui-board-tilt))) rotateZ(calc(var(--ui-board-rz) * var(--ui-board-tilt))) translate3d(0, 0, 0); }
+  to { transform: rotateX(calc(var(--ui-board-rx) * var(--ui-board-tilt) + 3deg)) rotateY(calc(var(--ui-board-ry) * var(--ui-board-tilt) - 4deg)) rotateZ(calc(var(--ui-board-rz) * var(--ui-board-tilt) + 1.5deg)) translate3d(5px, -9px, 12px); }
+}
+/* 919px and below: boards cross the screen edges, tilts halved, no pointer offset. */
+@container ui-floating-board-set (max-width: 919px) {
+  .ui-floating-board-set__orbits--wide { display: none; }
+  .ui-floating-board-set__orbits--compact { display: block; }
+  .ui-floating-board-set__board {
+    --ui-board-tilt: 0.5;
+    --ui-board-pull: 0;
+    left: var(--ui-board-cx);
+    top: var(--ui-board-cy);
+    width: var(--ui-board-cw);
+  }
+  .ui-floating-board-set__slab { --ui-slab-edge-size: 4px; }
+  .ui-floating-board-set__label { padding: 8px 0 9px; line-height: 1.35; white-space: normal; }
+}
+@container ui-floating-board-set (max-width: 359px) {
+  .ui-floating-board-set__slab { padding: 8px 8px 0; }
+}
+
+/* ---------- ComingSoonStage ---------- */
+.ui-coming-soon-stage {
+  container: ui-coming-soon-stage / inline-size;
+  background: var(--space-bg);
+  color: var(--space-ink);
+}
+.ui-coming-soon-stage__world {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(760px, calc(100svh - var(--nav-h)));
+}
+.ui-coming-soon-stage__copy {
+  position: relative;
+  z-index: 3;
+  max-width: 640px;
+  padding: 0 24px;
+  text-align: center;
+}
+.ui-coming-soon-stage[data-status="announced"] .ui-coming-soon-stage__copy { max-width: 700px; }
+.ui-coming-soon-stage__title,
+.ui-coming-soon-stage__status {
+  margin: 0;
+  color: var(--space-ink);
+  font-size: clamp(50px, calc(14.3cqi + 4.3px), 98px);
+  font-weight: 540;
+  letter-spacing: -0.07em;
+  line-height: 0.96;
+}
+/* The title never wraps; it scales. */
+.ui-coming-soon-stage__title { white-space: nowrap; }
+/* Outline means "not yet". The text node stays real; forced colours repaint it solid. */
+.ui-coming-soon-stage__status {
+  color: transparent;
+  -webkit-text-stroke: 1.25px var(--space-ink);
+}
+.ui-coming-soon-stage[data-status="announced"] .ui-coming-soon-stage__status {
+  color: var(--space-ink);
+  -webkit-text-stroke: 0;
+}
+.ui-coming-soon-stage__sentence {
+  max-width: 27em;
+  margin: 30px auto 0;
+  color: var(--space-muted);
+  font-size: var(--fs-5);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.ui-coming-soon-stage__action {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+.ui-coming-soon-stage__note {
+  position: absolute;
+  z-index: 3;
+  left: 24px;
+  right: 24px;
+  bottom: 18px;
+  margin: 0;
+  color: var(--space-muted);
+  font-size: var(--fs-2);
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+}
+@container ui-coming-soon-stage (max-width: 919px) {
+  .ui-coming-soon-stage__world { min-height: max(700px, calc(100svh - var(--nav-h))); }
+  .ui-coming-soon-stage__sentence { max-width: 19em; margin-top: 22px; font-size: var(--fs-4); }
+  .ui-coming-soon-stage__note { left: 70px; right: 70px; bottom: 16px; }
+}
+@container ui-coming-soon-stage (max-width: 600px) {
+  .ui-coming-soon-stage__status { -webkit-text-stroke-width: 1px; }
+}
+@container ui-coming-soon-stage (max-width: 359px) {
+  .ui-coming-soon-stage__sentence { max-width: 17.5em; margin-top: 20px; font-size: 16px; }
+  .ui-coming-soon-stage__note { left: 20px; right: 20px; bottom: 14px; }
+}
+@media (forced-colors: active) {
+  .ui-coming-soon-stage__status { color: CanvasText; -webkit-text-stroke: 0; }
+}
+
+/* Reduced motion for every stage piece. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-starfield__layer { transform: none; transition: none; }
+  .ui-starfield__sky { animation: none !important; }
+  .ui-floating-board-set__board { transform: translate(-50%, -50%); transition: none; }
+  .ui-floating-board-set__slab { transform: none; animation: none !important; }
+}
+
+/* ---------- AnnouncementSignup ---------- */
+.ui-announcement-signup {
+  container: ui-announcement-signup / inline-size;
+  max-width: 640px;
+}
+.ui-announcement-signup__field .ui-field-label { font-size: 14px; font-weight: 600; }
+.ui-announcement-signup__field .ui-field-control { flex-wrap: wrap; gap: 10px; }
+.ui-announcement-signup__field .ui-field-control .ui-announcement-signup__input {
+  flex: 1 1 240px;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: 16px var(--font-sans);
+}
+.ui-announcement-signup[data-status="invalid"] .ui-field-control .ui-announcement-signup__input { border: 2px solid var(--loss-text); }
+.ui-announcement-signup__submit {
+  justify-content: center;
+  height: 46px;
+  border-radius: var(--r-md);
+}
+.ui-announcement-signup__submit:disabled { opacity: 0.55; cursor: default; }
+.ui-announcement-signup__field .ui-field-error { margin-top: 1px; font-size: var(--fs-2); font-weight: 400; }
+.ui-announcement-signup__error { display: flex; align-items: flex-start; gap: 8px; color: var(--loss-text); font-size: 14px; }
+.ui-announcement-signup__error svg,
+.ui-announcement-signup__message svg { flex: none; margin-top: 3px; }
+.ui-announcement-signup__consent {
+  max-width: 40em;
+  margin: 10px 0 0;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.ui-announcement-signup__privacy { color: var(--accent); text-underline-offset: 4px; }
+.ui-announcement-signup__privacy:hover { color: var(--accent-hover); }
+.ui-announcement-signup__message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-3);
+  line-height: 1.55;
+}
+/* Stacked below 520px: the button takes the full width. */
+@container ui-announcement-signup (max-width: 519px) {
+  .ui-announcement-signup__submit { flex: 1 1 100%; }
+}

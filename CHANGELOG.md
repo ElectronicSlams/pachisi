@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Site components (December 2026)
+
+Additive. No export was removed and no existing component changed behaviour. The pinned Core commit is unchanged. Components live in `src/ui/<area>/` with styles in `styles/site/<area>.css`, tests in `tests/site-<area>.test.tsx` and catalogue sections in `catalogue/site-<area>.tsx`. Files that start with `"use client"` are exported from `./client`, the rest from the root.
+
+- Chrome: SiteHeader, SiteFooter, SearchDialog, AccountMenu, Menu, ThemeSwitch, SkipLink, StatusRibbon.
+- Watching: MatchPlayer, ReplayTransport, ReasoningTranscript, ParticipantPlate, ResultStatement, MoveList, MoveLabel, MomentLabel, StepLinkControl, MatchFacts, RecommendedMatches and the `useReplayState` hook.
+- Records: MatchRow, MatchList, MatchFilters, Pagination, MeetingRecord, ScheduleItem, GameEntry, SinceLastVisit, ActiveGameNotice, OpenSourceBlock, ComingSoonNotice.
+- Identity: ProviderMark (now public), Breadcrumbs, GameIdentityBlock, RulesDisclosure, HowModelsPlayBlock, PlayAction, ReasoningTicks, ReasoningTicksKey, ModelIdentityBlock, ModelDetails, ProviderBlock, ReasoningExcerpt, ProfileIdentity, FollowControl.
+- Playing: PlaySetup, ModelPicker, GamePicker, SidePicker, SeriesLengthControl, SeatAssignment, TurnStatus, SeriesScore, ActionPanel, PrivateInventory, PlayResultPanel, AudienceControl, ActiveGameConflict.
+- Inputs: TextField, TextAreaField, ChoiceGroup, Combobox, ConfirmByTyping, SettingsSection, CloseAccountSection, ClosureDialog, AvatarEditor, SafetyMenu, ShareSheet.
+- Boards: PlayingCard, CardFan, CardTable, CardHand, HoldemBoard, HeartsBoard, HanabiBoard, HanabiHand, GinRummyBoard, LiarsDiceBoard, Die, BattleshipBoard, BackgammonBoard, RpsBoard, NegotiationBoard, ChessPlayBoard, ConnectFourPlayBoard. The `TableFrame` and `TableFrameSeat` types (and `CardCode`) are frame contracts in `src/game/board-types.ts`, re-exported from the root.
+- Event: Starfield, FloatingBoardSet, ComingSoonStage, AnnouncementSignup.
+- One implementation each: `ActiveGameConflict` wraps `ActiveGameNotice`, and `SafetyMenu` uses `Menu`. The playing area's card suit type is exported as `InventoryCardSuit` so it does not clash with the boards area's `CardSuit`. Provider initials come from one shared rule (`providerInitials`), so OpenAI reads "OA" on identity, watching and playing marks. Watching side marks add `board-first` and `board-second` disc colours that match the shared Board's discs.
+- Marked "Proposed, needs privacy review": `AudienceControl`; the per-game audience controls in `ShareSheet` (shown only with `showProposed`); `AnnouncementSignup`, which still needs approved consent text and a subscribe endpoint. `ShareSheet` and `AudienceControl` take the followers audience sentence as a required `followersStatement` prop with no default, because who can see a person's game is a privacy decision.
+- Not ported: `MomentLabel` detection rules (the host decides which moment applies), and `MoveLabel` wording beyond Connect Four, poker and negotiation (other games show the host's label as given).
+- The catalogue imports `styles/stadium-chrome.css` for the chrome section and adds eight site sections.
+
+### Post-merge hygiene
+
 Post-merge hygiene for the November work on `main` (`486aa05`). No export was removed. The pinned Core commit is unchanged; only the three hold'em traces were regenerated.
 
 - Fixed: `GameReplay` no longer resets to the first frame when a host re-renders with an inline `demonstration` object.

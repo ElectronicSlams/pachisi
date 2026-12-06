@@ -302,6 +302,33 @@ input, select, textarea { font-family: inherit; }
   --draw-soft: rgba(246, 191, 50, 0.16);
   --study-text: #6620a9;
   --study-soft: rgba(102, 32, 169, 0.09);
+  /* Site components 2026-12: pieces, cards, coordinates */
+  --piece-red: #c8323c;
+  --piece-yellow: #e9b61f;
+  --piece-edge: rgba(11, 11, 13, 0.5);
+  --stone-black-edge: transparent;
+  --stone-white-edge: #16161a;
+  --suit-red: #a92335;
+  --card-face: #ffffff;
+  --card-ink: #0b0b0d;
+  --card-back: #dfe3f1;
+  --card-edge: #c9c9d2;
+  --board-coord: rgba(22, 22, 26, 0.72);
+  /* Site components 2026-12: theme-independent type scale, step pacing, layering */
+  --fs-1: 12px;
+  --fs-2: 13px;
+  --fs-3: 15px;
+  --fs-4: 17px;
+  --fs-5: 19px;
+  --fs-6: 22px;
+  --fs-7: 28px;
+  --fs-display: 44px;
+  --dur-step: 1100ms;
+  --z-dock: 90;
+  --z-header: 100;
+  --z-menu: 120;
+  --z-overlay: 200;
+  --z-skip: 1000;
 }
 
 :root[data-theme="dark"] {
@@ -324,6 +351,17 @@ input, select, textarea { font-family: inherit; }
   --draw-soft: rgba(246, 191, 50, 0.14);
   --study-text: #cca3ff;
   --study-soft: rgba(171, 111, 234, 0.14);
+  --piece-red: #e0525c;
+  --piece-yellow: #f6bf32;
+  --piece-edge: rgba(255, 255, 255, 0.6);
+  --stone-black-edge: #b9b9c4;
+  --stone-white-edge: #0b0b0d;
+  --suit-red: #ff8890;
+  --card-face: #ededf0;
+  --card-ink: #0b0b0d;
+  --card-back: #2a3050;
+  --card-edge: #8d8d99;
+  --board-coord: rgba(233, 233, 238, 0.72);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -347,6 +385,17 @@ input, select, textarea { font-family: inherit; }
     --draw-soft: rgba(246, 191, 50, 0.14);
     --study-text: #cca3ff;
     --study-soft: rgba(171, 111, 234, 0.14);
+    --piece-red: #e0525c;
+    --piece-yellow: #f6bf32;
+    --piece-edge: rgba(255, 255, 255, 0.6);
+    --stone-black-edge: #b9b9c4;
+    --stone-white-edge: #0b0b0d;
+    --suit-red: #ff8890;
+    --card-face: #ededf0;
+    --card-ink: #0b0b0d;
+    --card-back: #2a3050;
+    --card-edge: #8d8d99;
+    --board-coord: rgba(233, 233, 238, 0.72);
   }
 }
 /* END pachisi additive tokens */

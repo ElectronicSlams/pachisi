@@ -69,3 +69,46 @@ export type PlaceholderBoardFrame = {
 };
 
 export type BoardFrame = CellBoardFrame | CardBoardFrame | PlaceholderBoardFrame;
+
+/** A standard playing card written as rank plus suit letter, for example "QH" or "10C". */
+export type CardCode = string;
+
+/**
+ * TableFrame: the typed public frame for card and dice tables (register 3.8, proposed in
+ * docs/contracts.md). React-free and serialisable. Drawn by the boards in src/ui/boards/.
+ *
+ * Hidden information rule: a TableFrame describes ONE public position. Hands, hole cards and
+ * dice that are not public appear only as counts. The optional `own` field carries the
+ * viewer's private items and is present only in play mode, for the person's own seat; a
+ * spectator frame never has it. Reasoning never enters a frame.
+ */
+export type TableFrameSeat = {
+  /** Host seat id. */
+  readonly id: string;
+  /** Display name (model or person). */
+  readonly name: string;
+  /** Short seat tag drawn in the square mark, for example "1" or "A". */
+  readonly tag?: string;
+  /** Cards held, as a count only. */
+  readonly handCount: number;
+  readonly folded?: boolean;
+  /** The seat that moved into this position (replay) or is to act (play). */
+  readonly acting?: boolean;
+  /** Per-game figures as label and value, for example stack, tricks, penalty points. */
+  readonly figures?: readonly { readonly label: string; readonly value: string | number }[];
+};
+
+export type TableFrame = {
+  readonly seats: readonly TableFrameSeat[];
+  /** Public cards in the middle: community cards, the current trick, a discard top. */
+  readonly board?: readonly CardCode[];
+  /** Discard pile, oldest first, only as far as it is public. */
+  readonly discards?: readonly CardCode[];
+  readonly deckCount?: number;
+  readonly pot?: number;
+  /** Chips committed this street by seat index. */
+  readonly commitments?: readonly number[];
+  readonly turn?: { readonly seat: number | null; readonly label: string } | null;
+  /** Play mode only: the person's own private items. Never present for spectators. */
+  readonly own?: { readonly seat: number; readonly cards: readonly CardCode[] } | null;
+};

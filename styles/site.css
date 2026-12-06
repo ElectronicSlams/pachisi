@@ -1,0 +1,9 @@
+/* Site components 2026-12. One stylesheet per area; see src/ui/<area>/. */
+@import "./site/chrome.css";
+@import "./site/watching.css";
+@import "./site/records.css";
+@import "./site/identity.css";
+@import "./site/playing.css";
+@import "./site/inputs.css";
+@import "./site/boards.css";
+@import "./site/event.css";

@@ -241,7 +241,7 @@
       "target": "src/game/board-types.ts",
       "sourceSha256": "e102b7cae18c5ad606b1e0e6d07134a7d8bb330151ffa700e5467676ea390848",
       "adapted": true,
-      "targetSha256": "ed4960eea9de37cf9f320b01b4fb82a9bf6d66b740961eba1ba243f165c52799"
+      "targetSha256": "9fe81febbc12859b6c2070f5fd9ff75ba40322ec130e6663905dce11ab1f136c"
     },
     {
       "source": "packages/game-visuals/src/styles.css",
