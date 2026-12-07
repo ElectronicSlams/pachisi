@@ -1,5 +1,6 @@
 /* Phone frames and walls for the single-game apps. Catalogue only. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Button } from "../src/index";
 import { AppTheme } from "../src/apps/kit/shell";
 import { APP_LIGHT_THEMES, APP_THEMES, APP_THEME_LABELS, type AppThemeName } from "../src/apps/kit/types";
 import { SCREEN_GROUP_ORDER, renderScreenState, type ScreenRegistry } from "../src/apps/kit/screens";
@@ -243,8 +244,24 @@ export type AppsWallProps = {
 type Pick = "all" | FrameSize;
 type TextPick = "all" | "1" | "2";
 
+/**
+ * A wall is hundreds of phones, so it mounts only when asked for: by its section's address
+ * (`#apps-chess`), by the catalogue's own navigation, or by the button. The catalogue page
+ * stays light until then.
+ */
+export function AppsWall(props: AppsWallProps) {
+  const [open, setOpen] = useState(() => typeof window !== "undefined" && window.location.hash === `#${props.id}`);
+  useEffect(() => {
+    const onHash = () => { if (window.location.hash === `#${props.id}`) setOpen(true); };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [props.id]);
+  if (!open) return <div className="catalogue-apps-wall" id={`${props.id}-wall`}><Button variant="secondary" onClick={() => setOpen(true)}>Show {props.title} screens</Button></div>;
+  return <AppsWallOpen {...props} />;
+}
+
 /** Every screen and state of one app: each in a light and a dark theme, at both sizes and both text scales. */
-export function AppsWall({ id, title, screens, fixtures }: AppsWallProps) {
+function AppsWallOpen({ id, title, screens, fixtures }: AppsWallProps) {
   const [light, setLight] = useState<AppThemeName>("classic-light");
   const [dark, setDark] = useState<AppThemeName>("classic-dark");
   const [size, setSize] = useState<Pick>("all");
