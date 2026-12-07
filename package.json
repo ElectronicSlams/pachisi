@@ -154,9 +154,9 @@
     "check:design-sources": "python3 -I scripts/import-public-designs.py --verify && python3 -I scripts/import-public-designs.py --collection github-visual-sweep --verify"
   },
   "peerDependencies": {
+    "next": ">=16.4.1 <17",
     "react": ">=19.2 <20",
-    "react-dom": ">=19.2 <20",
-    "next": ">=16.4.1 <17"
+    "react-dom": ">=19.2 <20"
   },
   "peerDependenciesMeta": {
     "next": {
@@ -164,16 +164,16 @@
     }
   },
   "devDependencies": {
+    "@playwright/test": "1.57.0",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.25",
+    "next": "16.5.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "next": "16.4.1",
-    "typescript": "^5.9",
     "tsx": "^4.23",
-    "esbuild": "^0.25",
-    "vite": "^7.3",
-    "@playwright/test": "1.57.0"
+    "typescript": "^5.9",
+    "vite": "^7.3"
   }
 }
