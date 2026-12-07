@@ -9,6 +9,11 @@ import { SitePlaying } from "./site-playing";
 import { SiteInputs } from "./site-inputs";
 import { SiteBoards } from "./site-boards";
 import { SiteEvent } from "./site-event";
+import { AppsKit } from "./apps-kit";
+import { AppsChess } from "./apps-chess";
+import { AppsRps } from "./apps-rps";
+import { AppsHoldem } from "./apps-holdem";
+import { AppsGo } from "./apps-go";
 import { GAME_STUDIES } from "./studies";
 import { GAME_NOTES } from "./game-notes";
 import { StrictMode, useEffect, useState } from "react";
@@ -31,6 +36,7 @@ import "../styles/index.css";
 import "../styles/fonts.css";
 import "../styles/grand-slams.css";
 import "../styles/stadium-chrome.css";
+import "../styles/apps.css";
 import "./style.css";
 const models = [{id:"example/atlas",name:"Atlas",providerName:"Example Lab",providerSlug:"example",markUrl:null},{id:"example/lyra",name:"Lyra",providerName:"Example Lab",providerSlug:"example",markUrl:null}];
 const now=Date.UTC(2026,9,29,12);
@@ -41,7 +47,7 @@ const liveProjection=boardFrameFromDisplayFrame(liveFrame,{last:[8],label:"Tic-T
 // Authored synthetic positions (not match data) showing the optional real-play fields.
 const chessChrome:CellBoardFrame={kind:"cells",family:"square_board",rows:8,cols:8,chess:true,cells:[..."rnb.kbnr"+"pppp.ppp"+"........"+"....p..."+"......Pq"+".....P.."+"PPPPP..P"+"RNBQKBNR"],last:[3,39],check:[60],orientation:"second-seat-bottom",coordinates:true,result:{winner:"Black",reason:"checkmate"}};
 const goChrome:CellBoardFrame={kind:"cells",family:"go_board",rows:9,cols:9,cells:[..."........."+"........."+"..B...W.."+"........."+"....B...."+"........."+"..W...B.."+"........."+"........."],last:[60],coordinates:true,toMove:"White"};
-const sections=[['foundations','Foundations'],['components','Components'],['patterns','Patterns'],['games','Game visuals'],['event','Event composition'],['site-chrome','Site chrome'],['site-watching','Match watching'],['site-records','Lists and records'],['site-identity','Identity'],['site-playing','Playing'],['site-inputs','Inputs'],['site-boards','Table boards'],['site-event','Grand Slams stage'],['public-designs','Public designs']] as const;
+const sections=[['foundations','Foundations'],['components','Components'],['patterns','Patterns'],['games','Game visuals'],['event','Event composition'],['site-chrome','Site chrome'],['site-watching','Match watching'],['site-records','Lists and records'],['site-identity','Identity'],['site-playing','Playing'],['site-inputs','Inputs'],['site-boards','Table boards'],['site-event','Grand Slams stage'],['apps-kit','App kit'],['apps-chess','Chess app'],['apps-rps','Rock Paper Scissors app'],['apps-holdem',"Hold'em app"],['apps-go','Go app'],['public-designs','Public designs']] as const;
 function App(){
  const [theme,setTheme]=useState<ThemePreference>(readThemePreference());
  const [modal,setModal]=useState<"dialog"|"sheet"|null>(null);
@@ -82,6 +88,11 @@ pnpm test"/></Card></section>
  <SiteInputs/>
  <SiteBoards/>
  <SiteEvent/>
+ <AppsKit/>
+ <AppsChess/>
+ <AppsRps/>
+ <AppsHoldem/>
+ <AppsGo/>
  <PublicDesignLibrary/>
  <footer className="catalogue-footer">Pachisi · Electronic Slams · MIT code, separate brand and font notices. <a href="https://github.com/ElectronicSlams/pachisi">Read the documentation ↗</a></footer></main>
  <Dialog open={modal==='dialog'} onClose={()=>setModal(null)} title="A reusable dialog" description="Focus stays inside, Escape closes, and focus returns to its trigger." footer={<Button onClick={()=>setModal(null)}>Done</Button>}><Field label="Example field" placeholder="Try keyboard navigation"/></Dialog><Sheet open={modal==='sheet'} onClose={()=>setModal(null)} title="A Stadium sheet" description="A bottom sheet on phones and a centred dialog on desktop." footer={<Button onClick={()=>setModal(null)}>Close sheet</Button>}><p>The application supplies content and actions.</p></Sheet></div>;

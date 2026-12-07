@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" role="img" aria-label="Scissors">
+  <title>Scissors</title>
+  <g color="#16202B">
+    <rect x="-1.4" y="-9.6" width="2.8" height="11" rx="1.4" transform="translate(9.6 13.2) rotate(-20)" fill="var(--app-rps-glyph-fill, #FCFCF8)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="-1.4" y="-10.2" width="2.8" height="11.6" rx="1.4" transform="translate(13.2 13.2) rotate(18)" fill="var(--app-rps-glyph-fill, #FCFCF8)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M7.2 12.5H17a2 2 0 0 1 2 2V16.8c0 2.5-1.9 4.2-4.4 4.2H10.2c-2.5 0-4.2-1.7-4.2-4.2V13.7a1.2 1.2 0 0 1 1.2-1.2Z" fill="var(--app-rps-glyph-fill, #FCFCF8)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M16.2 12.5V15.2M6 15.6H11.6a1.5 1.5 0 0 1 0 3H8.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 · single-game app kit and four apps (unreleased)
+
+Additive minor version. No existing export, component or style changed. The package version in `package.json` stays 0.2.0 until a release is cut.
+
+- New entry `./apps` (client) and stylesheet `./apps.css` (tokens, kit, then the chess, rps, holdem and go sheets). Contract: `docs/apps.md`; one page per game in `docs/apps/`.
+- Kit (`src/apps/kit/`), presentational only: shell and navigation (AppShell with the small-screen `fit` layout and `footerStatus`, AppTheme, TopBar, TabBar, IconButton, BackButton, AppButton, ActionRow, AppSheet, ConfirmDialog, Toast, SearchField, ViewSwitch, TextField), rows (RuledList, RuledRow, SectionHeader, EmptyLine, ErrorLine, GameSummaryRow), identity (ModelAvatar, ModelIdentity, OpponentRow, ModelHeader, records with or without draws), playing (PlayArea, FitSurface, NameBar, CapturedTray, StatusLine with `who`, WaitIndicator, WaitChoice, WakingState, OfflineRibbon), result and share (ResultBlock, CopyActions, ShareImageFrame), replay (ReplayControls, ReplayFooter, PositionStrip, ReasoningPanel, NamedToken, ReplayStepHeader, NotationList, NotationCell), sign-in, settings and rules; shared screens (WelcomeScreen, SignInMethodsScreen, SignInCodeScreen, AccountSetupScreen, NotificationsScreen, NotificationAskSheet, WakingScreen, ConnectionRibbon, ConnectionStatus, ConnectionAction, ShareCard, ShareScreen); shared copy in `copy.ts` (one wording per concept, `joinedLine` for one or several opponents, `shareSentence` with a split-pot form); the screen registry (`defineScreen`, `ScreenRegistry`); motion constants, the three haptics, sound cue types and the copy rules as code.
+- Four apps, each in its own folder with a full `screens` registry and fixtures: Chess (16 screens, 129 states), Rock Paper Scissors (16 screens, 110 states), Hold'em (16 screens, 104 states) and Go (16 screens, 123 states). Each has its own surface (chess board and pieces, the sealed-pick duel, the card row and players ledger, the 9x9 board with the count), rules as code checked against real sample games, and its own tests (`tests/apps-<game>.test.tsx`).
+- Tokens: `styles/apps/tokens.css` ports the six themes of the December 2026 chess app design and fixes two contrast faults at token level: captured pieces get a per-colour ground, and the last-move tint no longer shares the check hue. Hold'em adds card tokens per theme.
+- Small screens: every play and replay screen fits 320 by 568 at 200% text without scrolling the status or the first two lines of the model's words away; a model's name in a status gives way before the fact; the modal sheet scrolls inside itself and caps its title; the share image scales as a whole and clamps a long quote.
+- Reuses pachisi `Dialog`, `Avatar`, `formatModelDisplayName`, `providerInitials` and the card parsing in `src/ui/boards/cards.ts`. Fonts use the existing stacks; nothing is hotlinked.
+- Tests: `tests/apps-kit.test.tsx` (behaviour, token contrast on all six themes, text scaling rules), `tests/apps-copy.test.tsx` (copy rules over every registered screen and fixture) and one test file per game.
+- Catalogue: "App kit" and one wall per game at 390 and 320 wide, 100% and 200% text, in any light and dark theme pair. Each frame checks itself for overflow, clipping, text over text, text under the footer and narrow text, and lists the problems in `data-problems`.
+
 ## Unreleased
 
 ### Site components (December 2026)

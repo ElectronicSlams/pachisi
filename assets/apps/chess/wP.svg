@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="white pawn">
+  <path d="M24 9a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13zM18 22h12v3H18zM20.5 25h7L32 35H16zM13 35h22l1.5 4h-25zM10 39h28v4.5H10z" style="fill:var(--app-piece-light, #FCFCF8);stroke:var(--app-piece-light-line, #16202B);stroke-width:4.5;paint-order:stroke;stroke-linejoin:round"/>
+</svg>

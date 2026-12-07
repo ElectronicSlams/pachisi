@@ -130,7 +130,12 @@
     "./game/designs": {
       "types": "./dist/game/designs.d.ts",
       "import": "./dist/game/designs.js"
-    }
+    },
+    "./apps": {
+      "types": "./dist/apps/index.d.ts",
+      "import": "./dist/apps/index.js"
+    },
+    "./apps.css": "./styles/apps.css"
   },
   "scripts": {
     "dev": "vite catalogue --host 127.0.0.1",

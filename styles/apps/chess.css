@@ -1,0 +1,101 @@
+/* The chess app (src/apps/chess/). Owned by the chess agent. Classes start with app-chess-. Uses the --app-* tokens from
+   ./tokens.css only; no new colour tokens. Text sizes are --app-text-* tokens or em; board marks size with the board. */
+
+/* Board */
+.app-chess-board {
+  position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); width: 100%; aspect-ratio: 1; flex: none;
+  container-type: inline-size; font-family: var(--app-font-mono); user-select: none; -webkit-user-select: none;
+}
+.app-chess-board--live { touch-action: none; }
+.app-chess-board--dim { opacity: 0.5; }
+.app-chess-sq { position: relative; display: block; aspect-ratio: 1; min-width: 0; border: 0; padding: 0; margin: 0; }
+.app-chess-sq--light { background: var(--app-square-light); }
+.app-chess-sq--dark { background: var(--app-square-dark); }
+.app-chess-board--live .app-chess-sq { cursor: pointer; }
+.app-chess-board .app-chess-sq:focus-visible { outline: 3px solid var(--app-ink); outline-offset: -3px; z-index: 7; }
+.app-chess-sq--last::before, .app-chess-sq--selected::before { content: ""; position: absolute; inset: 0; background: var(--app-last-move); box-shadow: inset 0 0 0 0.5cqi var(--app-last-move-line); }
+.app-chess-sq--selected::before { box-shadow: inset 0 0 0 0.8cqi var(--app-last-move-line); }
+.app-chess-sq--over { box-shadow: inset 0 0 0 1.3cqi var(--app-last-move-line); z-index: 1; }
+.app-chess-sq--named::after { content: ""; position: absolute; inset: 1.1cqi; border: 0.5cqi dashed var(--app-last-move-line); z-index: 1; pointer-events: none; }
+.app-chess-sq--check { box-shadow: inset 0 0 0 0.5cqi var(--app-last-move-line), inset 0 0 0 1.5cqi var(--app-check), inset 0 0 0 1.8cqi var(--app-last-move-line); }
+.app-chess-check-mark {
+  position: absolute; top: 0; right: 0; z-index: 4; width: 1.45em; height: 1.45em; display: grid; place-items: center;
+  font-size: min(var(--app-text-small), 3.4cqi); font-weight: 700; line-height: 1;
+  background: var(--app-check); color: var(--app-on-check); outline: 1px solid var(--app-last-move-line);
+}
+.app-chess-sq--lifted { z-index: 6; }
+.app-chess-dot { position: absolute; left: 36%; top: 36%; width: 28%; height: 28%; border-radius: 50%; background: var(--app-hint); z-index: 3; pointer-events: none; }
+.app-chess-ring { position: absolute; inset: 5%; border-radius: 50%; border: 1cqi solid var(--app-hint); z-index: 3; pointer-events: none; }
+.app-chess-coord { position: absolute; z-index: 1; font-size: min(var(--app-text-small), 3.4cqi); line-height: 1; font-weight: 500; color: var(--app-coord); pointer-events: none; }
+.app-chess-coord--rank { left: 0.25em; top: 0.25em; }
+.app-chess-coord--file { right: 0.25em; bottom: 0.2em; }
+/* Coordinates on dark squares sit on a light-square chip so they keep contrast on every theme. */
+.app-chess-sq--dark .app-chess-coord { background: var(--app-square-light); padding: 0.1em 0.2em; }
+.app-chess-sq--dark .app-chess-coord--rank { left: 0; top: 0; }
+.app-chess-sq--dark .app-chess-coord--file { right: 0; bottom: 0; }
+
+/* Pieces. Board size: the outline is 4.5 units of 48 (about 1.7 px outside the fill at a 40 px square).
+   Small size (captured rows, about 18 px): 8 units, so 1.5 px shows outside the fill. */
+.app-chess-piece { display: block; overflow: visible; }
+.app-chess-sq > .app-chess-piece { position: absolute; left: 5%; top: 5%; width: 90%; height: 90%; z-index: 2; pointer-events: none; }
+.app-chess-piece__body { stroke-width: 4.5; paint-order: stroke; stroke-linejoin: round; }
+.app-chess-piece__detail { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.app-chess-piece--white .app-chess-piece__body { fill: var(--app-piece-light); stroke: var(--app-piece-light-line); }
+.app-chess-piece--white .app-chess-piece__detail { stroke: var(--app-piece-light-line); }
+.app-chess-piece--black .app-chess-piece__body { fill: var(--app-piece-dark); stroke: var(--app-piece-dark-line); }
+.app-chess-piece--black .app-chess-piece__detail { stroke: var(--app-piece-dark-detail); }
+.app-chess-piece--small .app-chess-piece__body { stroke-width: 8; }
+.app-chess-piece--small .app-chess-piece__detail { stroke-width: 2.4; }
+.app-chess-piece--large .app-chess-piece__body { stroke-width: 3.6; }
+.app-chess-piece--lift { transform: translateY(-82%) scale(1.75); filter: drop-shadow(0 0.6cqi 0 rgba(0, 0, 0, 0.28)); transition: transform var(--app-motion-move) var(--app-ease); }
+.app-reduced-motion .app-chess-piece--lift { transition: none; }
+@media (prefers-reduced-motion: reduce) { .app-chess-piece--lift { transition: none; } }
+
+/* Play: the board fills its fitted box; the one row of moves sits under the bars. */
+.app-chess .app-play-area__board, .app-chess .app-fit__box > .app-chess-board { width: 100%; }
+.app-chess-bar { display: flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.5rem; flex-wrap: wrap; }
+.app-chess-bar__gap { flex: 1 1 0; }
+.app-chess-score { flex: none; margin-top: 0.25rem; }
+/* At large text the board needs that row's height more; the moves stay one tap away (the list control). */
+@container style(--app-text-scale: 2) { .app-chess-play .app-chess-score { display: none; } }
+@container style(--app-text-scale: 1.5) { .app-chess-play .app-chess-score { display: none; } }
+
+/* Promotion: four tiles in a row, two by two at large text. Tiles and columns size in em, so they scale with text. */
+.app-chess-promotion__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5em), 1fr)); gap: 0.5rem; font-size: var(--app-text-small); }
+.app-chess-promotion__choice {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25em; min-height: var(--app-tap); min-width: 0; padding: 0.35em 0.25em;
+  border: 1.5px solid var(--app-rule) !important; border-radius: var(--app-radius); font-size: 1em; font-weight: 500; text-align: center !important;
+}
+.app-chess-promotion__choice--on { border: 3px solid var(--app-ink) !important; font-weight: 600; }
+.app-chess-promotion__tile { display: grid; place-items: center; width: 2.6em; height: 2.6em; background: var(--app-square-light); border-radius: var(--app-radius); }
+.app-chess-promotion__tile > .app-chess-piece { width: 2.2em; height: 2.2em; }
+
+/* Moves: a narrower lead pad so two move cells keep at least five characters at 320 px and 200% text. */
+.app-chess-moves .app-notation__row > * { padding-inline: 0.4em; }
+.app-chess-moves .app-notation__number { padding-inline-start: 0.75rem !important; }
+
+/* Layout helpers */
+.app-chess-stack--tight { padding-bottom: 0.25rem; }
+.app-chess-footer-tight { padding-block: 0.5rem; }
+.app-chess-board-pad { padding: 0.5rem 1rem; flex: none; }
+.app-chess-home-other { flex: none; padding-bottom: 0.75rem; }
+.app-chess-blank-score { margin-top: 1rem; }
+.app-chess-blank-score .app-notation__row { grid-template-columns: 3.5em minmax(0, 1fr) minmax(0, 1fr); }
+.app-chess-last { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 1rem; flex: none; }
+.app-chess-last__board { flex: 0 0 8.5rem; width: 8.5rem; }
+.app-chess-last__text { flex: 1 1 8em; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; font-size: var(--app-text-body); }
+.app-chess-last__title { font-size: var(--app-text-name); font-weight: 600; }
+.app-chess-optional { font-weight: 400; color: var(--app-ink-2); font-size: var(--app-text-small); }
+.app-chess-step { position: relative; flex: none; }
+
+/* Result: the final position as a thumbnail, so the sentence and both actions show on a 390 px phone. */
+.app-chess-result-board { width: min(100%, 13.5rem); margin-inline: auto; }
+
+/* Replay: the result line over the moves. */
+.app-chess-replay__result { flex: none; padding: 0.6rem 1rem; font-size: var(--app-text-body); color: var(--app-ink-2); }
+
+/* A smaller quote leaves the board more of the image. */
+.app-chess .app-share__quote { font-size: 0.95em; }
+
+/* Long account values wrap inside the row */
+.app-chess .app-settings-value { min-width: 0; overflow-wrap: anywhere; }
