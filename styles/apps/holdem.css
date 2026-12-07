@@ -1,0 +1,181 @@
+/* The holdem app (src/apps/holdem/). Owned by the holdem agent. Classes start with app-holdem-. Use the --app-* tokens from ./tokens.css only.
+   Game tokens below have a value for every theme; contrast is checked in tests/apps-holdem.test.tsx. No felt, no chips drawn:
+   the players are ruled rows and chips are numbers. Text sizes come from --app-text-* or em; cards size to their row. */
+
+:root, .app-theme-classic-light, .app-theme-system {
+  --app-holdem-card-face: #FCFCF8; --app-holdem-card-ink: #16202B; --app-holdem-card-red: #B3261E; --app-holdem-card-edge: #4A5562;
+  --app-holdem-back: #E6E9E0; --app-holdem-back-line: #66705F;
+}
+.app-theme-classic-dark {
+  --app-holdem-card-face: #F4F5EE; --app-holdem-card-ink: #16202B; --app-holdem-card-red: #B3261E; --app-holdem-card-edge: #F4F5EE;
+  --app-holdem-back: #2A333D; --app-holdem-back-line: #7D8994;
+}
+.app-theme-neon {
+  --app-holdem-card-face: #F4F4F6; --app-holdem-card-ink: #0B0B0E; --app-holdem-card-red: #B0174F; --app-holdem-card-edge: #F4F4F6;
+  --app-holdem-back: #17171D; --app-holdem-back-line: #8FB82A;
+}
+.app-theme-club {
+  --app-holdem-card-face: #FBF5E4; --app-holdem-card-ink: #2B1A0B; --app-holdem-card-red: #8E1B10; --app-holdem-card-edge: #FBF5E4;
+  --app-holdem-back: #1E3A28; --app-holdem-back-line: #B89150;
+}
+.app-theme-arcade {
+  --app-holdem-card-face: #FFFFFF; --app-holdem-card-ink: #1B1035; --app-holdem-card-red: #A3122C; --app-holdem-card-edge: #1B1035;
+  --app-holdem-back: #FFF7CF; --app-holdem-back-line: #1B1035;
+}
+.app-theme-midnight {
+  --app-holdem-card-face: #F3F5FC; --app-holdem-card-ink: #0A1024; --app-holdem-card-red: #B3261E; --app-holdem-card-edge: #F3F5FC;
+  --app-holdem-back: #1C2648; --app-holdem-back-line: #7F8DBA;
+}
+@media (prefers-color-scheme: dark) {
+  .app-theme-system {
+    --app-holdem-card-face: #F4F5EE; --app-holdem-card-ink: #16202B; --app-holdem-card-red: #B3261E; --app-holdem-card-edge: #F4F5EE;
+    --app-holdem-back: #2A333D; --app-holdem-back-line: #7D8994;
+  }
+}
+
+/* Cards. Width drives everything inside: the value is 0.42 of the width, the suit half of it. */
+.app-holdem-card {
+  --w: calc(2.6rem * min(var(--app-text-scale, 1), 1.5));
+  position: relative; display: inline-block; flex: none; width: var(--w); aspect-ratio: 5 / 7;
+  border-radius: calc(var(--w) * 0.1); background: var(--app-holdem-card-face); color: var(--app-holdem-card-ink);
+  border: max(1px, calc(var(--w) * 0.025)) solid var(--app-holdem-card-edge); overflow: hidden;
+}
+.app-holdem-card--small { --w: calc(1.75rem * min(var(--app-text-scale, 1), 1.35)); }
+.app-holdem-card--hole { --w: calc(3.6rem * min(var(--app-text-scale, 1), 1.45)); }
+.app-holdem-card--board { --w: 100%; width: 100%; }
+.app-holdem-card--red { color: var(--app-holdem-card-red); }
+.app-holdem-card__value {
+  position: absolute; left: 9%; top: 3%; font: 700 calc(var(--w) * 0.42) / 1 var(--app-font-sans); letter-spacing: -0.04em;
+}
+.app-holdem-card .app-holdem-suit { position: absolute; right: 8%; bottom: 7%; width: 54%; height: auto; fill: currentColor; }
+.app-holdem-card--back {
+  background: var(--app-holdem-back) repeating-linear-gradient(0deg, transparent 0 calc(var(--w) * 0.11), var(--app-holdem-back-line) calc(var(--w) * 0.11) calc(var(--w) * 0.11 + 1px));
+  border: max(1.5px, calc(var(--w) * 0.03)) solid var(--app-holdem-back-line);
+  box-shadow: inset 0 0 0 calc(var(--w) * 0.07) var(--app-holdem-back);
+}
+.app-holdem-card--slot { background: none; border: 1.5px dashed var(--app-ink-2); }
+/* A card nobody named: a dashed face with a question mark, so it never reads as a real card or a face-down one. */
+.app-holdem-card--unrecorded { background: var(--app-paper-2); border: 1.5px dashed var(--app-ink-2); color: var(--app-ink-2); }
+.app-holdem-card__unknown { position: absolute; inset: 0; display: grid; place-items: center; font: 600 calc(var(--w) * 0.5) / 1 var(--app-font-sans); }
+.app-holdem-card--best { outline: max(2px, calc(var(--w) * 0.05)) solid var(--app-mark); outline-offset: 1px; }
+.app-holdem-card--muted { opacity: 0.7; }
+/* The board sizes the cards from its own width. */
+.app-holdem-board { container-type: inline-size; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3%; max-width: 24rem; }
+.app-holdem-board .app-holdem-card { --w: 17.5cqi; width: 100%; }
+.app-holdem-hole { display: inline-flex; gap: 0.2em; flex: none; }
+.app-holdem-hole--hole { gap: 0.3rem; }
+
+/* Street and pot. */
+.app-holdem-boardblock { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem 1rem 0.85rem; flex: none; }
+.app-holdem-potline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.8em; font-size: var(--app-text-body); padding: 0.35rem 1rem 0.3rem; flex: none; }
+.app-holdem-boardblock > .app-holdem-potline { padding: 0; }
+.app-holdem-potline__street { font-weight: 600; font-size: var(--app-text-name); }
+.app-holdem-potline__hand { color: var(--app-ink-2); font-size: var(--app-text-small); }
+.app-holdem-potline__pot { font-family: var(--app-font-mono); font-variant-numeric: tabular-nums; color: var(--app-ink-2); white-space: nowrap; }
+.app-holdem-potline__pot b { color: var(--app-ink); font-weight: 700; font-size: var(--app-text-name); }
+
+/* Play and replay on a small screen (AppShell fit): the board shrinks to the height left; the ledger scrolls under it. */
+/* The board row is four times as wide as it is tall, so it never needs the kit's 40% floor: the floor would only add
+   empty space under the cards and push the words down. */
+.app-holdem-fitboard { padding-inline: 1rem; --app-surface-min: 3.25rem; --app-fit-floor: 0px; }
+.app-holdem-fitboard .app-holdem-board { max-width: none; width: 100%; }
+/* Room above the board for the winning cards' outline. */
+.app-holdem-play .app-holdem-fitboard { padding-top: 0.25rem; }
+.app-shell--fit .app-holdem-fitboard { flex-basis: calc((100cqi - 2rem) / var(--app-surface-ratio, 4)); max-height: 6.5rem; margin-bottom: 0.35rem; }
+.app-holdem-playbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 0.5rem; padding: 0.15rem 0.25rem 0 0; border-bottom: 1px solid var(--app-rule); }
+.app-holdem-playbar > .app-holdem-potline { flex: 1 1 auto; min-width: 0; padding-block: 0.25rem; }
+/* Replay: the words take what they need and shrink to the kit's two lines and "Read the rest" when space runs out. */
+.app-holdem-replay .app-reasoning--fit { flex: 0 1 auto; }
+/* Play: the ledger scrolls under the board; a fade at the foot of the body shows there is more. */
+.app-holdem-play .app-shell__body { mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent); padding-bottom: 1.25rem; }
+.app-holdem-handline { padding: 0 1rem 0.2rem; font-size: var(--app-text-small); color: var(--app-ink-2); flex: none; }
+.app-holdem-playbar__icons { display: inline-flex; flex: none; margin-inline-start: auto; }
+
+/* The order numeral: the only mark a player's position gets. */
+.app-holdem-order {
+  display: inline-grid; place-items: center; min-width: 1.9em; min-height: 1.9em; padding: 0 0.2em; border: 1.5px solid var(--app-ink);
+  border-radius: var(--app-radius); font: 700 var(--app-text-body) / 1 var(--app-font-mono);
+}
+.app-holdem-order--acting { background: var(--app-mark); border-color: var(--app-mark); color: var(--app-paper); }
+.app-holdem-order--out { border-style: dashed; color: var(--app-ink-2); border-color: var(--app-ink-2); }
+
+/* The players ledger, on the kit's ruled rows. */
+.app-holdem-ledger__name--out { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--app-ink-2); }
+.app-holdem-ledger__status { font-size: var(--app-text-small); color: var(--app-ink-2); }
+.app-holdem-ledger__status--mark { color: var(--app-mark); font-weight: 600; }
+.app-holdem-ledger__right { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.35rem 0.75rem; }
+.app-holdem-ledger__figures { display: inline-flex; gap: 0.6rem; }
+.app-holdem-figure { display: inline-flex; flex-direction: column; align-items: flex-end; min-width: 2.4em; line-height: 1.15; }
+.app-holdem-figure__label { font-size: var(--app-text-small); color: var(--app-ink-2); }
+.app-holdem-figure__value { font: 600 var(--app-text-name) / 1.2 var(--app-font-mono); font-variant-numeric: tabular-nums; }
+.app-holdem-figure--mark .app-holdem-figure__value { color: var(--app-mark); }
+
+/* The footer status: the person's cards beside whose action it is and the hand they make. Always on screen. */
+.app-holdem-foot { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.25rem; padding: 0.35rem 0 0.15rem 1rem; }
+.app-holdem-foot__status { min-width: 0; }
+/* Connection states: the line takes the full width under the cards, so "Reconnecting." is never split. */
+.app-holdem-foot--stacked { grid-template-columns: minmax(0, 1fr); row-gap: 0.2rem; }
+.app-holdem-foot--stacked .app-holdem-foot__status .app-status, .app-holdem-foot--stacked .app-holdem-foot__hand { padding-inline-start: 0; }
+.app-holdem-foot__status .app-status { padding: 0.1rem 1rem 0 0.5rem; overflow-wrap: normal; word-break: normal; hyphens: auto; -webkit-hyphens: auto; }
+/* Beside the cards the line is narrow: name-sized so words such as "Reconnecting." fit whole, long names held to three lines. */
+.app-holdem-foot__status .app-status__primary { font-size: var(--app-text-name); line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.app-holdem-foot__status .app-status__secondary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.app-holdem-foot__hand { padding: 0 1rem 0.1rem 0.5rem; font-size: var(--app-text-small); font-weight: 600; line-height: 1.25; }
+.app-holdem-yours { display: inline-flex; }
+.app-holdem-yours .app-holdem-card--hole { --w: calc(2.25rem * min(var(--app-text-scale, 1), 1.1)); }
+.app-holdem-yours--folded .app-holdem-hole { opacity: 0.55; }
+
+/* The action menu: one order always; compact buttons that size to their label and wrap at 320 and at 200% text. */
+.app-holdem-actions .app-action-row { flex-wrap: wrap; }
+.app-holdem-actions__slot { display: flex; flex: 1 1 auto; min-width: 0; }
+.app-holdem-actions__slot > .app-button { width: 100%; white-space: nowrap; }
+.app-holdem-actions__slot--fold > .app-button { border-style: dashed; }
+.app-holdem-actions__slot--all-in > .app-button { border-width: 2.5px; }
+
+/* The actions record: one ruled row per street, actions in order, each with its mover's numeral. Cells never break
+   inside a word; when the street column and the actions would not both fit, the street sits on its own line. */
+.app-holdem-record { container: holdem-record / inline-size; font-size: var(--app-text-notation); flex: none; }
+.app-holdem-record .app-notation__row > .app-holdem-record__street { white-space: nowrap; overflow-wrap: normal; }
+.app-holdem-record__actions { display: flex !important; flex-wrap: wrap; align-items: stretch; gap: 0; padding: 0 !important; overflow-wrap: normal !important; }
+.app-holdem-record__actions > .app-holdem-record__cell { width: auto; flex: 0 0 auto; min-width: max-content; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.35em; min-height: 2.25em; padding: 0.25em 0.6em; border-inline-end: 1px solid var(--app-rule); }
+.app-holdem-record__actions > .app-holdem-record__cell > span[aria-hidden="true"] { display: inline-flex; align-items: center; gap: 0.35em; }
+.app-holdem-record__who { display: inline-grid; place-items: center; min-width: 1.35em; padding: 0 0.15em; border: 1px solid currentColor; border-radius: var(--app-radius); font-size: 0.8em; line-height: 1.3; }
+.app-holdem-record__actions > .app-notation__cell--pending { min-width: 2.5em; }
+@container holdem-record (max-width: 19em) {
+  .app-holdem-record .app-notation__row { grid-template-columns: 1fr; }
+  .app-holdem-record .app-notation__row > .app-holdem-record__street { min-height: 0; padding-block: 0.4em 0.1em; font-size: 0.85em; }
+  .app-holdem-record .app-notation__row > * + * { border-inline-start: 0; }
+  .app-holdem-record__actions { padding-inline-start: 0.5rem !important; }
+  /* Each action stays on one line ("No action, folded" included): a step smaller and tighter, never broken. */
+  .app-holdem-record__actions > .app-holdem-record__cell { min-width: 0; max-width: 100%; flex-shrink: 1; font-size: 0.72em; padding-inline: 0.4em; }
+}
+
+/* Setup */
+.app-holdem-choose { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.app-holdem-length { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.25rem 1rem 1rem; }
+.app-holdem-length > .app-button { min-width: var(--app-tap); font-size: var(--app-text-title); }
+.app-holdem-length__value { font: 600 var(--app-text-title) / 1.2 var(--app-font-mono); min-width: 5.5em; text-align: center; }
+/* Three opponents' avatars, side by side: touching, never overlapping, so every initial reads. */
+.app-holdem-avatars { display: inline-flex; gap: 0.15em; }
+
+/* First screens, results, rules */
+.app-holdem-showcase { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; flex: none; }
+.app-holdem-showcase--dim { opacity: 0.6; }
+.app-holdem-result-hand { margin-inline: -1rem; }
+.app-result .app-holdem-result-hand .app-rows { margin-inline: 0; }
+.app-holdem-handnum { font: 600 var(--app-text-body) / 1 var(--app-font-mono); color: var(--app-ink-2); min-width: 1.5em; }
+.app-holdem-example { display: inline-flex; flex-wrap: wrap; gap: 0.15em; }
+
+/* The share image (a fixed frame; px allowed there only). The board over the shown hands, all sized from the free box. */
+.app-holdem-share-hand {
+  container-type: size; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.5em;
+  --c: min(17.5cqw, calc((100cqh - 2.2em) / 2.9));
+}
+.app-holdem-share-hand .app-holdem-board { display: flex; gap: calc(var(--c) * 0.1); max-width: none; container-type: normal; }
+.app-holdem-share-hand .app-holdem-card { --w: var(--c); width: var(--c); }
+.app-holdem-share-hand__hands { display: flex; justify-content: center; gap: calc(var(--c) * 0.35); max-width: 100%; }
+.app-holdem-share-hand__hand { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15em; min-width: 0; max-width: calc(var(--c) * 2.6); }
+.app-holdem-share-hand__owner { max-width: 100%; font-size: 0.75em; line-height: 1.2; color: var(--app-ink-2); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.app-holdem-share-hand .app-holdem-hole { gap: calc(var(--c) * 0.1); }
+
+@media (prefers-reduced-motion: reduce) { .app-holdem-card { transition: none; } }

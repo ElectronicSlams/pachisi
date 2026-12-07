@@ -1,0 +1,8 @@
+/* Single-game apps 2026-12: tokens, the shared kit, then one sheet per game. Opt-in; see docs/apps.md.
+   Import after styles/index.css (or on its own with styles/tokens.css for the font stacks). */
+@import "./apps/tokens.css";
+@import "./apps/kit.css";
+@import "./apps/chess.css";
+@import "./apps/rps.css";
+@import "./apps/holdem.css";
+@import "./apps/go.css";

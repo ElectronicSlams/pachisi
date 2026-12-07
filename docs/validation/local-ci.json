@@ -1,7 +1,7 @@
 {
-  "ranOn": "2026-11-06T12:07:55.005Z",
-  "commit": "a42e2c9c8a88eacab2ab0e7f97a8e2f1a8531b30",
-  "branch": "integrate/october-followups",
+  "ranOn": "2026-12-07T14:46:33.550Z",
+  "commit": "4ca56836a68bc6913edf40d1a7e6e0c5379acc88",
+  "branch": "apps/single-game-apps",
   "workingTreeClean": true,
   "host": {
     "platform": "darwin 25.6.0 arm64",
@@ -10,7 +10,7 @@
     "python3": "Python 3.9.6"
   },
   "chromium": {
-    "executable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "executable": "~/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell",
     "source": "PLAYWRIGHT_CHROMIUM_EXECUTABLE"
   },
   "mirrors": ".github/workflows/ci.yml (library job)",
@@ -20,21 +20,21 @@
       "command": "pnpm install --frozen-lockfile --ignore-scripts",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 459
+      "durationMs": 358
     },
     {
       "name": "check",
       "command": "pnpm check",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 15373
+      "durationMs": 18765
     },
     {
       "name": "consumer",
       "command": "pnpm test:consumer",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 17736
+      "durationMs": 11997
     },
     {
       "name": "playwright-install",
@@ -46,7 +46,7 @@
       "command": "pnpm test:browser",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 127930
+      "durationMs": 333355
     }
   ],
   "result": "passed"

@@ -25,9 +25,9 @@ try{
   await context.route('**/*',route=>{const url=route.request().url();if(url.startsWith(origin)||url.startsWith('data:'))return route.continue();external.push(url);return route.abort();});
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin,{waitUntil:'networkidle'});
-  await page.getByLabel('Appearance',{exact:true}).selectOption(theme);
+  await page.locator('.catalogue-sidebar').getByLabel('Appearance',{exact:true}).selectOption(theme);
   assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
-  assert.equal(await page.locator('[data-game]').count(),50);
+  assert.equal(await page.locator('#games [data-game]').count(),50);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'horizontal overflow');
   await page.screenshot({path:`artifacts/browser/catalogue-${viewport.width}-${theme}.png`,fullPage:true});
   await page.getByRole('tab',{name:'Overview',exact:true}).focus();await page.keyboard.press('ArrowRight');
@@ -42,9 +42,9 @@ try{
   const password=page.getByLabel('Password',{exact:true});assert.equal(await password.getAttribute('type'),'password');
   await page.getByRole('button',{name:/show password/i}).click();assert.equal(await password.getAttribute('type'),'text');
   await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('blocked')}}});});
-  await page.getByRole('button',{name:'Copy',exact:true}).first().click();await page.getByRole('button',{name:'Copy failed',exact:true}).waitFor();
-  await page.getByRole('button',{name:'Copy',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Copy failed',exact:true}).count(),2);
-  await page.getByLabel('Game category').selectOption('RL');assert.equal(await page.locator('[data-game]').count(),12);await page.getByLabel('Game category').selectOption('All');
+  await page.locator('#components').getByRole('button',{name:'Copy',exact:true}).first().click();await page.locator('#components').getByRole('button',{name:'Copy failed',exact:true}).waitFor();
+  await page.locator('#components').getByRole('button',{name:'Copy',exact:true}).click();assert.equal(await page.locator('#components').getByRole('button',{name:'Copy failed',exact:true}).count(),2);
+  await page.getByLabel('Game category').selectOption('RL');assert.equal(await page.locator('#games [data-game]').count(),12);await page.getByLabel('Game category').selectOption('All');
   await page.getByLabel('Selected game',{exact:true}).selectOption('connect-four');
   await expect(page.getByLabel('Presentation',{exact:true}).locator('option[value="arena-table"]')).toHaveAttribute('disabled','');
   await page.getByLabel('Game category').selectOption('Card');
@@ -60,11 +60,11 @@ try{
   await page.getByLabel('License group').selectOption('all');await page.getByLabel('Design category').selectOption('rl');assert.equal(await sourceCards.count(),6);
   await page.getByLabel('Design category').selectOption('all');assert.equal(await sourceCards.count(),38);
   await page.locator('#public-designs').screenshot({path:`artifacts/browser/public-designs-${viewport.width}-${theme}.png`});
-  await page.getByLabel('Find a game').fill('chess');assert.equal(await page.locator('[data-game]').count(),1);await page.getByLabel('Find a game').fill('');
-  const slugs=await page.locator('[data-game]').evaluateAll(els=>els.map(el=>el.getAttribute('data-game')));
+  await page.getByLabel('Find a game').fill('chess');assert.equal(await page.locator('#games [data-game]').count(),1);await page.getByLabel('Find a game').fill('');
+  const slugs=await page.locator('#games [data-game]').evaluateAll(els=>els.map(el=>el.getAttribute('data-game')));
   let studyCases=0,presentationCases=0,c4DesignLayoutCases=0,otherDesignLayoutCases=0;
   for(const slug of slugs){
-   await page.locator(`[data-game="${slug}"]`).click();
+   await page.locator(`#games [data-game="${slug}"]`).click();
    if(slug==='connect-four'){
     const samples=page.locator('[data-sample]');
     assert.equal(await samples.count(),20);
@@ -167,7 +167,7 @@ try{
    }
 
   }
-  await page.locator('[data-game="chess"]').click();await page.locator('#games').scrollIntoViewIfNeeded();
+  await page.locator('#games [data-game="chess"]').click();await page.locator('#games').scrollIntoViewIfNeeded();
   await page.locator('.catalogue-stage').screenshot({path:`artifacts/browser/game-${viewport.width}-${theme}.png`});
   await page.locator('.catalogue-lab').screenshot({path:`artifacts/browser/lab-${viewport.width}-${theme}.png`});
   const event=page.locator('[data-gs-stage]');await event.scrollIntoViewIfNeeded();
@@ -190,8 +190,8 @@ try{
  for(const [os,saved] of [['light','dark'],['dark','light']]){
   const context=await browser.newContext({viewport:{width:1280,height:900},colorScheme:os,reducedMotion:'reduce'});const page=await context.newPage();
   await page.goto(origin,{waitUntil:'networkidle'});
-  const appearance=page.getByLabel('Appearance',{exact:true});await appearance.selectOption(saved);
-  await page.waitForTimeout(300);// let the body colour transition settle before sampling
+  const appearance=page.locator('.catalogue-sidebar').getByLabel('Appearance',{exact:true});await appearance.selectOption(saved);
+  await page.waitForTimeout(1500);// let the body colour transition settle before sampling (the page is large; 300ms was not enough)
   const bg=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
   await page.reload({waitUntil:'networkidle'});await page.waitForTimeout(300);
   assert.equal(await page.locator('html').getAttribute('data-theme'),saved,`saved ${saved} on a ${os} OS must survive reload`);

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="white knight">
+  <path d="M34 35c1-12-1-21-9-27l-1-4l-4 5l-9 9c-1.5 1.5-1.5 4 0 5.5l3 2l6-3c1 4-3 7-5 12.5zM13 35h22l1.5 4h-25zM10 39h28v4.5H10z" style="fill:var(--app-piece-light, #FCFCF8);stroke:var(--app-piece-light-line, #16202B);stroke-width:4.5;paint-order:stroke;stroke-linejoin:round"/>
+  <path d="M18.2 14a1.2 1.2 0 1 1 0 2.4a1.2 1.2 0 1 1 0-2.4zM30.5 31c.5-8-1-14-5.5-18.5" style="fill:none;stroke:var(--app-piece-light-line, #16202B);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"/>
+</svg>

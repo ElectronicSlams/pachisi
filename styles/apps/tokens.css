@@ -1,0 +1,148 @@
+/* Single-game apps (src/apps/): per-theme tokens for the six themes.
+   Ported from the December 2026 chess app design (theme.css) with three contrast fixes:
+   1. Captured pieces sit on a per-colour ground (--app-captured-light-ground, --app-captured-dark-ground)
+      wherever the paper alone gives the piece fill less than 3:1.
+   2. The last-move tint no longer shares the check hue in Classic Light, Classic Dark and Club
+      (blue and teal tints; check stays red).
+   3. Arcade check moves from ink to its own red, so check never shares the last-move hue.
+   tests/apps-kit.test.tsx computes every contrast pair listed in docs/apps.md from this file. */
+
+:root, .app-theme-classic-light, .app-theme-system {
+  --app-paper: #F3F4EF; --app-paper-2: #E6E9E0; --app-wall: #D6DAD1;
+  --app-ink: #16202B; --app-ink-2: #4A5562; --app-rule: #C3C9BE;
+  --app-accent: #C2301C; --app-on-accent: #FFFFFF; --app-mark: #A92A18;
+  --app-square-light: #E9EBDD; --app-square-dark: #8FA38D;
+  --app-last-move: rgba(30, 110, 200, 0.30); --app-last-move-line: #16202B; --app-coord: #16202B;
+  --app-piece-light: #FCFCF8; --app-piece-light-line: #16202B;
+  --app-piece-dark: #1A232D; --app-piece-dark-line: #16202B; --app-piece-dark-detail: #C9D2C4;
+  --app-check: #C2301C; --app-on-check: #FFFFFF; --app-hint: rgba(22, 32, 43, 0.42);
+  --app-captured-light-ground: #4A5562; --app-captured-dark-ground: transparent;
+  --app-radius: 3px; --app-button-shadow: none; --app-scrim: rgba(0, 0, 0, 0.5);
+}
+.app-theme-classic-light, .app-theme-system { color-scheme: light; }
+
+.app-theme-classic-dark {
+  --app-paper: #12171D; --app-paper-2: #1C232B; --app-wall: #07090C;
+  --app-ink: #E9ECE6; --app-ink-2: #A3ADB5; --app-rule: #303A44;
+  --app-accent: #FF6A4D; --app-on-accent: #1B0A05; --app-mark: #FF8266;
+  --app-square-light: #AEB8AA; --app-square-dark: #62786B;
+  --app-last-move: rgba(110, 170, 255, 0.42); --app-last-move-line: #0E1216; --app-coord: #0E1216;
+  --app-piece-light: #F4F5EE; --app-piece-light-line: #0E1216;
+  --app-piece-dark: #151B21; --app-piece-dark-line: #0E1216; --app-piece-dark-detail: #AEB8AA;
+  --app-check: #FF6A4D; --app-on-check: #1B0A05; --app-hint: rgba(14, 18, 22, 0.5);
+  --app-captured-light-ground: transparent; --app-captured-dark-ground: #AEB8AA;
+  --app-radius: 3px; --app-button-shadow: none; --app-scrim: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+.app-theme-neon {
+  --app-paper: #0B0B0E; --app-paper-2: #17171D; --app-wall: #000000;
+  --app-ink: #F4F4F6; --app-ink-2: #A8A8B6; --app-rule: #30303C;
+  --app-accent: #C8FF3A; --app-on-accent: #0B0B0E; --app-mark: #C8FF3A;
+  --app-square-light: #474757; --app-square-dark: #24242E;
+  --app-last-move: rgba(200, 255, 58, 0.26); --app-last-move-line: #C8FF3A; --app-coord: #D9D9E2;
+  --app-piece-light: #EFFFC9; --app-piece-light-line: #0B0B0E;
+  --app-piece-dark: #FF4FB8; --app-piece-dark-line: #0B0B0E; --app-piece-dark-detail: #0B0B0E;
+  --app-check: #FFFFFF; --app-on-check: #0B0B0E; --app-hint: rgba(244, 244, 246, 0.55);
+  --app-captured-light-ground: transparent; --app-captured-dark-ground: transparent;
+  --app-radius: 0px; --app-button-shadow: none; --app-scrim: rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+
+.app-theme-club {
+  --app-paper: #152B1D; --app-paper-2: #1E3A28; --app-wall: #0B1A11;
+  --app-ink: #F2EAD7; --app-ink-2: #B7C2A6; --app-rule: #3B5C45;
+  --app-accent: #D8A23F; --app-on-accent: #1C1404; --app-mark: #E4B65E;
+  --app-square-light: #E7D4AA; --app-square-dark: #A0703F;
+  --app-last-move: rgba(64, 160, 140, 0.45); --app-last-move-line: #2B1A0B; --app-coord: #2B1A0B;
+  --app-piece-light: #FBF5E4; --app-piece-light-line: #2B1A0B;
+  --app-piece-dark: #26170B; --app-piece-dark-line: #150C04; --app-piece-dark-detail: #D2AC72;
+  --app-check: #8E1B10; --app-on-check: #FBF5E4; --app-hint: rgba(21, 43, 29, 0.5);
+  --app-captured-light-ground: transparent; --app-captured-dark-ground: #E7D4AA;
+  --app-radius: 2px; --app-button-shadow: none; --app-scrim: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+.app-theme-arcade {
+  --app-paper: #FFD93B; --app-paper-2: #FFC61A; --app-wall: #EFBB00;
+  --app-ink: #1B1035; --app-ink-2: #45366E; --app-rule: #1B1035;
+  --app-accent: #1B1035; --app-on-accent: #FFD93B; --app-mark: #A3122C;
+  --app-square-light: #FFF7CF; --app-square-dark: #FF7B5C;
+  --app-last-move: rgba(27, 16, 53, 0.26); --app-last-move-line: #1B1035; --app-coord: #1B1035;
+  --app-piece-light: #FFFFFF; --app-piece-light-line: #1B1035;
+  --app-piece-dark: #1B1035; --app-piece-dark-line: #1B1035; --app-piece-dark-detail: #FFD93B;
+  --app-check: #A3122C; --app-on-check: #FFD93B; --app-hint: rgba(27, 16, 53, 0.5);
+  --app-captured-light-ground: #1B1035; --app-captured-dark-ground: transparent;
+  --app-radius: 0px; --app-button-shadow: 4px 4px 0 #A3122C; --app-scrim: rgba(27, 16, 53, 0.55);
+  color-scheme: light;
+}
+
+.app-theme-midnight {
+  --app-paper: #0C1226; --app-paper-2: #141C38; --app-wall: #060914;
+  --app-ink: #E7EBF8; --app-ink-2: #A0AACB; --app-rule: #2B3660;
+  --app-accent: #9DBBFF; --app-on-accent: #0A1024; --app-mark: #AFC8FF;
+  --app-square-light: #B3BEDD; --app-square-dark: #586CA6;
+  --app-last-move: rgba(255, 180, 84, 0.42); --app-last-move-line: #0A1024; --app-coord: #0A1024;
+  --app-piece-light: #F3F5FC; --app-piece-light-line: #0A1024;
+  --app-piece-dark: #0D1328; --app-piece-dark-line: #0A1024; --app-piece-dark-detail: #B3BEDD;
+  --app-check: #FF5C7A; --app-on-check: #0A1024; --app-hint: rgba(12, 18, 38, 0.5);
+  --app-captured-light-ground: transparent; --app-captured-dark-ground: #B3BEDD;
+  --app-radius: 3px; --app-button-shadow: none; --app-scrim: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+/* "Match my phone": Classic Light, or Classic Dark when the phone is dark. */
+@media (prefers-color-scheme: dark) {
+  .app-theme-system {
+    --app-paper: #12171D; --app-paper-2: #1C232B; --app-wall: #07090C;
+    --app-ink: #E9ECE6; --app-ink-2: #A3ADB5; --app-rule: #303A44;
+    --app-accent: #FF6A4D; --app-on-accent: #1B0A05; --app-mark: #FF8266;
+    --app-square-light: #AEB8AA; --app-square-dark: #62786B;
+    --app-last-move: rgba(110, 170, 255, 0.42); --app-last-move-line: #0E1216; --app-coord: #0E1216;
+    --app-piece-light: #F4F5EE; --app-piece-light-line: #0E1216;
+    --app-piece-dark: #151B21; --app-piece-dark-line: #0E1216; --app-piece-dark-detail: #AEB8AA;
+    --app-check: #FF6A4D; --app-on-check: #1B0A05; --app-hint: rgba(14, 18, 22, 0.5);
+    --app-captured-light-ground: transparent; --app-captured-dark-ground: #AEB8AA;
+    --app-scrim: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+
+/* Type, text scale and motion. Shared by every theme.
+   Every text size is rem times --app-text-scale, so a host (or the catalogue) setting
+   --app-text-scale: 2 doubles every text style at once. Controls size in em so they grow with it.
+   --app-text-scale is the official text-size variable: unitless, default 1, set once at the root by the
+   host. To respond to it, query the kit's containers in em (characters of body text) or use a style query;
+   both recipes are in docs/apps.md, "Text scaling and 320 px". */
+.app-shell, .app-share {
+  --app-font-sans: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+  --app-font-mono: var(--font-mono, "JetBrains Mono", ui-monospace, Menlo, monospace);
+  --app-font-voice: "Newsreader", "Iowan Old Style", "Charter", "Georgia", serif;
+  --app-text-display: calc(1.875rem * var(--app-text-scale, 1));
+  --app-text-title: calc(1.375rem * var(--app-text-scale, 1));
+  --app-text-status: calc(1.5rem * var(--app-text-scale, 1));
+  --app-text-name: calc(1rem * var(--app-text-scale, 1));
+  --app-text-body: calc(0.9375rem * var(--app-text-scale, 1));
+  --app-text-button: calc(1.0625rem * var(--app-text-scale, 1));
+  --app-text-small: calc(0.8125rem * var(--app-text-scale, 1));
+  --app-text-tab: calc(0.875rem * var(--app-text-scale, 1));
+  --app-text-notation: calc(0.9375rem * var(--app-text-scale, 1));
+  --app-text-voice: calc(1.125rem * var(--app-text-scale, 1));
+  --app-text-code: calc(1.625rem * var(--app-text-scale, 1));
+  --app-tap: 2.75rem;
+  --app-motion-move: 220ms;
+  --app-motion-reveal: 300ms;
+  --app-motion-sheet: 240ms;
+  --app-motion-result: 520ms;
+  --app-motion-pending: 1200ms;
+  --app-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell, .app-share {
+    --app-motion-move: 0ms; --app-motion-reveal: 0ms; --app-motion-sheet: 0ms; --app-motion-result: 0ms; --app-motion-pending: 0ms;
+  }
+}
+.app-shell.app-reduced-motion {
+  --app-motion-move: 0ms; --app-motion-reveal: 0ms; --app-motion-sheet: 0ms; --app-motion-result: 0ms; --app-motion-pending: 0ms;
+}

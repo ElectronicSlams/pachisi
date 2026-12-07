@@ -544,6 +544,22 @@
       "sourceSha256": "fd574a504bdbb6597dd60c3817b5fc8447a6742a9a0291bb2521e52fc0000800",
       "adapted": true,
       "targetSha256": "63b8ef3bedc8b60cf77385b9a09560591c2d21ba7f4095ac83a3e0679e0d991c"
+    },
+    {
+      "source": "eslams-chess-app-design/theme.css",
+      "sourceCollection": "eSlams Chess app design export, 6 December 2026 (Claude Design project e65dc532), not a Platform file",
+      "target": "styles/apps/tokens.css",
+      "sourceSha256": "ec66eedd545f2c8e26164f00d9b918fa4b88239d3cbcc75e16581b0a67a5820c",
+      "adapted": true,
+      "targetSha256": "a68099fd951fee25218839c6d935dad6c1bf2a71b7383b02357c2c4da21b3a84"
+    },
+    {
+      "source": "eslams-chess-app-design/theme.css",
+      "sourceCollection": "eSlams Chess app design export, 6 December 2026 (Claude Design project e65dc532), not a Platform file",
+      "target": "styles/apps/kit.css",
+      "sourceSha256": "ec66eedd545f2c8e26164f00d9b918fa4b88239d3cbcc75e16581b0a67a5820c",
+      "adapted": true,
+      "targetSha256": "36779ace21bf96eca3aff643d912c9afc8ea5539074d62fb734e96ff0617147a"
     }
   ],
   "adaptations": [
@@ -554,7 +570,8 @@
     "Terminal handles denied clipboard writes without an unhandled promise rejection.",
     "Event CSS classes/keyframes and four navigation destinations are explicit.",
     "Source generator uses the relocated game directory.",
-    "Build emits ESM and NodeNext-compatible declarations without bundling React."
+    "Build emits ESM and NodeNext-compatible declarations without bundling React.",
+    "Single-game app kit (styles/apps/): six themes renamed to --app-* tokens; captured-piece grounds and a last-move tint distinct from check added for contrast; px text sizes replaced by rem times --app-text-scale; fonts use existing stacks instead of hotlinked Google Fonts."
   ],
   "fileCommitNote": "Entries without sourceCommit come from platformCommit. Entries with sourceCommit were recovered from the older Platform main noted there (packages deleted upstream in 8b88fde0 on 2026-08-16).",
   "externalReferenceCollections": [

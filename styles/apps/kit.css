@@ -1,0 +1,453 @@
+/* Single-game app kit (src/apps/kit/). Every class starts with app-. Tokens in ./tokens.css.
+   Rules: text sizes come from --app-text-* (rem times --app-text-scale); controls size in em or
+   min-height, never a fixed height that holds text; rows wrap at 320 px and at 200% text. */
+
+/* Shell */
+.app-shell {
+  position: relative; display: flex; flex-direction: column; box-sizing: border-box;
+  width: 100%; height: 100%; min-height: 0; overflow: hidden;
+  background: var(--app-paper); color: var(--app-ink);
+  font-family: var(--app-font-sans); font-size: var(--app-text-body); line-height: 1.38; text-align: left;
+  padding-top: max(env(safe-area-inset-top, 0px), var(--app-safe-top, 0px));
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px));
+  overflow-wrap: break-word;
+  container: app-shell / inline-size;
+}
+.app-shell *, .app-shell *::before, .app-shell *::after, .app-share *, .app-share *::before, .app-share *::after { box-sizing: border-box; }
+:where(.app-shell, .app-share) :is(p, h1, h2, h3, ul, ol, dl, dd, figure, blockquote, fieldset) { margin: 0; padding: 0; }
+:where(.app-shell, .app-share) :is(h1, h2, h3, h4) { color: inherit; font-weight: 600; letter-spacing: normal; }
+:where(.app-shell) :is(ul, ol) { list-style: none; }
+:where(.app-shell) :is(button, input) { font: inherit; color: inherit; }
+:where(.app-shell) button { background: none; border: 0; padding: 0; margin: 0; text-align: inherit; cursor: pointer; }
+:where(.app-shell) a { color: inherit; }
+:where(.app-shell) fieldset { border: 0; min-width: 0; }
+.app-shell :focus-visible { outline: 3px solid var(--app-ink); outline-offset: 2px; }
+.app-shell__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; }
+.app-shell__body--fixed { overflow: hidden; }
+.app-shell__footer { flex: none; border-top: 1px solid var(--app-rule); }
+/* The status inside the footer: always on screen, a step smaller than in the body. */
+.app-shell__status .app-status { padding: 0.45rem 1rem 0; margin-bottom: 0.2rem; }
+.app-shell__status .app-status__primary { font-size: var(--app-text-name); line-height: 1.25; }
+.app-shell__status .app-status__secondary { font-size: var(--app-text-small); }
+.app-stack { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; }
+.app-footer-stack { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem 1rem; }
+.app-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+
+/* Small-screen layout (AppShell fit). The body is the size reference: a FitSurface starts at the full
+   width and shrinks, never below --app-surface-min nor below 40% of the body's height (--app-fit-floor),
+   so the bars, status, step header and the first two lines of words stay on screen and the surface stays
+   usable. Games may set --app-surface-min on their surface. The body needs a definite height (AppShell
+   fills its parent). */
+.app-shell--fit .app-shell__body { container: app-body / size; --app-fit-floor: 40cqh; }
+.app-fit { flex: 0 1 calc(100cqi / var(--app-surface-ratio, 1)); min-height: max(var(--app-surface-min, 5.5rem), var(--app-fit-floor, 0px)); container-type: size; display: flex; justify-content: center; align-items: flex-start; }
+.app-fit__box { flex: none; width: min(100cqw, 100cqh * var(--app-surface-ratio, 1)); max-width: 100%; aspect-ratio: var(--app-surface-ratio, 1); }
+.app-fit__box > * { max-width: 100%; }
+/* In fit mode the bars and the surface become the body's own flex items, so only the surface shrinks. */
+.app-play-area.app-play-area--fit { display: contents; }
+.app-shell--fit .app-name-bar { min-height: max(var(--app-tap), 1.9em); padding-block: 0.15em; }
+/* Fit chrome: the top bar is one row, its title one line (truncated; the full text stays in the heading,
+   so it is spoken whole), the subtitle beside it when there is room, else one line under it. */
+.app-shell--fit .app-top-bar { flex-wrap: nowrap; min-height: var(--app-tap); padding-block: 0.1rem; }
+.app-shell--fit .app-top-bar__title { flex: 1 1 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5em; }
+.app-shell--fit :is(.app-top-bar__heading, .app-top-bar__subtitle) { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+/* The step header on one line: the mover's name gives way first (to an ellipsis); the notation only when it alone
+   is wider than the line. */
+.app-shell--fit .app-step-header { white-space: nowrap; padding-top: 0.1rem; column-gap: 0.35em; row-gap: 0; }
+.app-shell--fit .app-step-header__label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--app-text-name); }
+.app-shell--fit .app-step-header__who { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.app-shell--fit .app-step-header__position { flex: none; margin-inline-start: auto; }
+/* Where the line holds under 12 characters of body text (320 px at 200%), the place in the game is spoken
+   only: the strip shows it. */
+@container app-body (max-width: 12em) {
+  /* The name bar's name keeps to one line (ellipsis, spoken whole), so the mark, the detail and the board fit. */
+  .app-shell--fit .app-name-bar__name > span:first-child { display: block; white-space: nowrap; text-overflow: ellipsis; }
+  .app-step-header__position { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+.app-waking__surface { padding: 0.5rem 1rem; flex: none; }
+/* Welcome (AppShell fit): the surface takes what the name, the facts, the account link and the legal line
+   leave; Play sits alone in the footer. */
+.app-welcome__surface { flex: none; margin: 0.5rem 1rem 0; }
+.app-fit.app-welcome__surface { flex: 0 1 calc((100cqi - 2rem) / var(--app-surface-ratio, 1)); }
+.app-welcome .app-top-bar__heading { white-space: normal; }
+.app-welcome__more { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; padding: 0.25rem 1rem 0.75rem; flex: none; }
+.app-welcome__more .app-button--link { justify-content: flex-start; text-align: start; }
+.app-welcome__facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2em 0.6em; padding: 0.5rem 1rem 0; font-size: var(--app-text-body); color: var(--app-ink-2); }
+.app-welcome__facts .app-mono { font-size: var(--app-text-title); font-weight: 600; color: var(--app-ink); }
+.app-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.app-mono { font-family: var(--app-font-mono); font-variant-numeric: tabular-nums; }
+.app-pad { padding-inline: 1rem; }
+
+/* Icons and icon buttons */
+.app-icon { width: min(1.4em, 2rem); height: min(1.4em, 2rem); flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.app-icon-button {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-width: var(--app-tap); min-height: var(--app-tap); font-size: var(--app-text-body);
+  padding: 0.35em; border-radius: var(--app-radius); color: var(--app-ink); text-decoration: none;
+}
+.app-icon-button:active:not(:disabled) { background: var(--app-paper-2); }
+.app-icon-button:disabled { color: var(--app-ink-2); opacity: 0.45; cursor: default; }
+.app-icon-button[aria-pressed="true"] { background: var(--app-ink); color: var(--app-paper); }
+.app-icon-button--outlined { border: 1.5px solid var(--app-ink); }
+
+/* Top bar */
+.app-top-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.25rem; min-height: 3rem; padding: 0.25rem; flex: none; }
+.app-top-bar--root { padding-inline-start: 1rem; }
+.app-top-bar__title { flex: 1 1 0; min-width: min(100%, 6em); padding-inline-start: 0.25rem; }
+.app-top-bar--root .app-top-bar__title { padding-inline-start: 0; }
+.app-top-bar__heading { font-size: var(--app-text-name); font-weight: 600; line-height: 1.25; }
+.app-top-bar--root .app-top-bar__heading { font-size: var(--app-text-title); }
+.app-top-bar__subtitle { font-size: var(--app-text-small); color: var(--app-ink-2); }
+.app-top-bar__actions { display: flex; flex: none; margin-inline-start: auto; }
+
+/* Tab bar */
+.app-tab-bar { flex: none; border-top: 1.5px solid var(--app-ink); }
+.app-tab-bar__list { display: grid; grid-template-columns: repeat(var(--app-tab-count, 3), minmax(0, 1fr)); }
+.app-tab {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 3.25rem;
+  padding: 0.5em max(0.375rem, 0.25em); font-weight: 500; text-align: center; text-decoration: none; line-height: 1.2; overflow-wrap: break-word;
+  /* The label stops growing where a nine-letter word still fits its tab (inside the shell's width), so a
+     word never breaks and never touches the edge: on a 320 px phone with three tabs, about 19 px. */
+  font-size: min(var(--app-text-tab), 100cqi / var(--app-tab-count, 3) / 5.6);
+}
+.app-tab--current { background: var(--app-ink); color: var(--app-paper); font-weight: 600; }
+
+/* Buttons */
+.app-button {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none;
+  min-height: max(var(--app-tap), 3.05em); padding: 0.45em 1.15em; border-radius: var(--app-radius);
+  font-size: var(--app-text-button); font-weight: 600; line-height: 1.2; max-width: 100%;
+}
+.app-button--primary { background: var(--app-accent); color: var(--app-on-accent); box-shadow: var(--app-button-shadow); }
+.app-button--secondary { border: 1.5px solid var(--app-ink); color: var(--app-ink); }
+.app-button--link { min-height: var(--app-tap); padding: 0.3em 0; text-decoration: underline; text-underline-offset: 3px; font-size: var(--app-text-body); }
+.app-button--sm { font-size: var(--app-text-body); min-height: max(var(--app-tap), 2.9em); padding: 0.4em 0.9em; }
+.app-button--compact { font-size: var(--app-text-body); min-height: var(--app-tap); min-width: var(--app-tap); padding: 0.2em 0.6em; line-height: 1.15; }
+.app-button--grow { flex: 1 1 8em; }
+.app-button:active:not(:disabled) { transform: translateY(1px); filter: brightness(0.94); }
+.app-button:disabled { opacity: 0.45; cursor: default; }
+.app-button[aria-busy="true"] { opacity: 0.7; }
+.app-action-row { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem 1rem; }
+.app-action-row--end { justify-content: flex-end; }
+.app-action-row--compact { gap: 0.35rem; padding: 0.3rem 0.5rem; }
+.app-action-row--compact .app-button { flex: 1 1 auto; min-height: var(--app-tap); padding: 0.2em 0.7em; font-size: var(--app-text-body); }
+
+/* The ruled row (scoresheet row). One style everywhere. */
+.app-rows { border-top: 1px solid var(--app-rule); }
+.app-row { border-bottom: 1px solid var(--app-rule); }
+.app-row__control {
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; row-gap: 0.25rem;
+  width: 100%; min-height: max(var(--app-tap), 3.4em); padding: 0.4em 1rem; text-decoration: none; color: inherit;
+}
+.app-row__control:active:not(:disabled):not(.app-row__control--static) { background: var(--app-paper-2); }
+.app-row__control:disabled { cursor: default; }
+.app-row--current > .app-row__control { background: var(--app-paper-2); }
+.app-row__lead { flex: none; display: inline-flex; align-items: center; }
+.app-row__main { flex: 1 1 10em; min-width: 0; display: flex; flex-direction: column; font-size: var(--app-text-body); }
+.app-row__trailing { flex: 0 1 auto; min-width: 0; margin-inline-start: auto; display: inline-flex; align-items: center; gap: 0.4em; font-size: var(--app-text-body); text-align: end; }
+.app-row__title { font-size: var(--app-text-name); font-weight: 600; line-height: 1.25; }
+.app-row__meta { display: flex; flex-wrap: wrap; gap: 0 0.6em; font-size: var(--app-text-small); color: var(--app-ink-2); }
+.app-row__label { font-size: var(--app-text-small); color: var(--app-ink-2); min-width: 4.5em; }
+.app-row__value { font-family: var(--app-font-mono); overflow-wrap: anywhere; }
+.app-row__status { font-size: var(--app-text-small); color: var(--app-ink); }
+.app-row--unavailable .app-row__title { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.app-row--danger .app-row__main { color: var(--app-mark); font-weight: 600; }
+.app-section-header { font-size: var(--app-text-small); font-weight: 600; color: var(--app-ink-2); padding: 1.25rem 1rem 0.4rem; letter-spacing: 0.02em; }
+.app-empty, .app-error { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 1rem; font-size: var(--app-text-body); }
+.app-empty p { color: var(--app-ink-2); }
+.app-error p { color: var(--app-mark); font-weight: 600; }
+.app-outcome { font-size: var(--app-text-small); font-weight: 600; }
+.app-outcome--your-move { color: var(--app-mark); }
+.app-outcome--lost, .app-outcome--no-result, .app-outcome--their-move { color: var(--app-ink-2); }
+.app-settings-value { display: inline-flex; align-items: center; gap: 0.35em; color: var(--app-ink-2); }
+
+/* Avatars and identity */
+.app-avatar { display: inline-grid !important; place-items: center; width: 2.25em; height: 2.25em; border-radius: 50%; font: 600 var(--app-text-small)/1 var(--app-font-mono); border: 1px solid var(--app-rule); flex: none; }
+.app-avatar--lg { width: 3.4em; height: 3.4em; font-size: var(--app-text-body); }
+.app-identity { display: inline-flex; align-items: center; gap: 0.6em; min-width: 0; }
+.app-identity__text { display: flex; flex-direction: column; min-width: 0; }
+.app-identity__name { font-weight: 600; font-size: var(--app-text-name); }
+.app-identity__maker { font-size: var(--app-text-small); color: var(--app-ink-2); }
+.app-model-header { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; container: app-model-header / inline-size; }
+.app-model-header__who { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+.app-model-header__names { flex: 1 1 10em; min-width: 0; }
+/* The name stops growing at 11% of the header's width (about 32 px on a 320 px phone at 200% text). */
+.app-model-header__name { font-size: min(var(--app-text-display), 11cqi); line-height: 1.1; font-weight: 600; letter-spacing: -0.01em; }
+.app-model-header__maker, .app-model-header__never { font-size: var(--app-text-body); color: var(--app-ink-2); }
+.app-model-header__status { font-size: var(--app-text-small); font-weight: 600; }
+.app-record { display: grid; grid-template-columns: repeat(auto-fit, minmax(5em, 1fr)); border-top: 1px solid var(--app-rule); border-bottom: 1px solid var(--app-rule); }
+.app-record__cell { padding: 0.5em 0.75em; border-inline-start: 1px solid var(--app-rule); }
+.app-record__cell:first-child { border-inline-start: 0; padding-inline-start: 0; }
+.app-record dt { font-size: var(--app-text-small); color: var(--app-ink-2); }
+.app-record dd { font: 600 var(--app-text-title)/1.2 var(--app-font-mono); }
+.app-model-header__action { display: flex; flex-direction: column; }
+
+/* Name bars and the play area */
+.app-play-area { display: flex; flex-direction: column; flex: none; }
+.app-play-area__board { flex: none; }
+.app-name-bar { display: flex; align-items: center; gap: 0.5rem; min-height: 3.1em; padding: 0.3em 1rem; flex: none; font-size: var(--app-text-body); }
+.app-name-bar__text { flex: 1 1 0; min-width: 0; }
+.app-name-bar__name { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.4em; font-size: var(--app-text-name); font-weight: 600; line-height: 1.25; }
+/* The name: two lines at most, then an ellipsis. The full name stays in the text, so it is spoken whole. */
+.app-name-bar__name > span:first-child { min-width: 0; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.app-name-bar__mark { color: var(--app-mark); }
+.app-name-bar__fact { font-weight: 400; font-size: var(--app-text-small); color: var(--app-ink-2); }
+.app-name-bar__detail { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em; font-size: var(--app-text-small); color: var(--app-ink-2); min-height: 1.2em; }
+.app-name-bar--out .app-name-bar__name { text-decoration: line-through; }
+.app-name-bar--has-end { flex-wrap: wrap; column-gap: 0.75rem; row-gap: 0; }
+.app-name-bar--has-end .app-name-bar__text { flex-basis: 8em; }
+.app-name-bar__end { flex: none; max-width: 100%; margin-inline-start: auto; font: 600 var(--app-text-name)/1.25 var(--app-font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.app-captured { display: inline-flex; align-items: center; gap: 0.35em; flex-wrap: wrap; max-width: 100%; }
+.app-captured__items { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; min-width: 0; padding: 0.1em 0.3em; border-radius: var(--app-radius); --app-captured-size: 1.2em; }
+.app-captured--sm .app-captured__items { --app-captured-size: 0.9em; padding: 0.05em 0.2em; }
+.app-captured__items > * { width: var(--app-captured-size); height: var(--app-captured-size); flex: none; }
+.app-captured__items--light { background: var(--app-captured-light-ground); }
+.app-captured__items--dark { background: var(--app-captured-dark-ground); }
+.app-captured__figure { font-family: var(--app-font-mono); font-size: var(--app-text-small); }
+
+/* Status, waiting, waking, offline */
+/* Two lines at most: the fact, then the second fact on the same line when it fits. Longer text ends in an
+   ellipsis on screen and is still announced whole. */
+.app-status { padding: 0.75rem 1rem 0; flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.app-status__primary { display: inline; font-size: var(--app-text-status); line-height: 1.15; font-weight: 600; }
+.app-status__secondary { display: inline; margin-inline-start: 0.5em; font-size: var(--app-text-body); color: var(--app-ink-2); }
+.app-status__secondary > * { vertical-align: baseline; }
+.app-status--alert .app-status__primary { color: var(--app-mark); }
+/* A leading model name gives way to the fact: one line, at most what leaves room for about eight characters
+   ("is thinking." at a narrow width wraps, the seconds follow), never less than three characters. */
+.app-status__who { display: inline-block; max-width: max(3em, calc(100% - 6.5em)); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; vertical-align: bottom; }
+.app-wait { display: inline-flex; align-items: center; gap: 0.45em; font-variant-numeric: tabular-nums; }
+.app-wait__dot { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--app-mark); flex: none; }
+.app-waking { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 2rem 1rem; }
+.app-waking__title { font-size: var(--app-text-title); font-weight: 600; line-height: 1.2; }
+.app-waking--failed .app-waking__title { color: var(--app-mark); }
+.app-waking__actions { display: flex; flex-direction: column; gap: 0.5rem; align-self: stretch; }
+.app-server-line { font-family: var(--app-font-mono); font-size: var(--app-text-small); color: var(--app-ink-2); overflow-wrap: anywhere; }
+.app-ribbon { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.4em 1rem; background: var(--app-ink); color: var(--app-paper); font-size: var(--app-text-small); font-weight: 500; flex: none; }
+.app-ribbon .app-button--link { color: var(--app-paper); font-size: var(--app-text-small); }
+
+/* Sheets, dialogs and toasts */
+/* A sheet rises from the bottom. Where the screen is short for the text size (under 24 lines of body text:
+   a 568 px phone at 200%), it covers the whole screen instead of leaving a slice of what is under it. */
+.app-overlay { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: flex-end; background: var(--app-scrim); container: app-overlay / size; font-size: var(--app-text-body); }
+@container app-overlay (max-height: 24em) {
+  .app-overlay > .app-sheet { flex: 1 1 auto; border-top: 0; padding-top: max(1.25rem, var(--app-safe-top, 0px)); }
+  .app-overlay > .app-sheet > :first-child { margin-top: auto; }
+}
+.app-sheet { background: var(--app-paper); color: var(--app-ink); border-top: 2px solid var(--app-ink); padding: 1.25rem 1rem max(1.5rem, var(--app-safe-bottom, 0px)); display: flex; flex-direction: column; gap: 0.75rem; max-height: 100%; overflow-y: auto; }
+/* A sheet's title (a confirm's question) stops growing at 1.75rem, so a question naming a long model leaves its
+   buttons on a 568 px phone at 200% text. */
+.app-sheet__title { font-size: min(var(--app-text-title), 1.75rem); font-weight: 600; line-height: 1.2; }
+.app-sheet .app-rows { margin-inline: -1rem; }
+.app-dialog.ui-dialog { background: var(--app-paper); color: var(--app-ink); border: 0; border-top: 2px solid var(--app-ink); border-radius: 0; font-family: var(--app-font-sans); font-size: var(--app-text-body); }
+.app-dialog .ui-dialog-surface { background: var(--app-paper); color: var(--app-ink); }
+.app-dialog h2 { font-size: var(--app-text-title); }
+/* The modal sheet: full width at the bottom; full screen when the screen is short for the text size. */
+.app-dialog.app-sheet-dialog { width: 100%; max-width: 100%; margin: auto 0 0; max-height: 100dvh; border-radius: 0; }
+/* The sheet scrolls inside itself when its content is taller than the screen (a long question at 200% text), so
+   the question and both buttons can always be reached. Padding follows the kit sheet, not the desktop dialog. */
+.app-sheet-dialog .ui-dialog-surface { border: 0; border-radius: 0; box-shadow: none; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+.app-sheet-dialog .ui-dialog-header { gap: 0.5rem; padding: 1.25rem 1rem 0.75rem; border-bottom: 0; align-items: flex-start; }
+.app-sheet-dialog .ui-dialog-header h2 { font-size: min(var(--app-text-title), 1.75rem); line-height: 1.2; overflow-wrap: break-word; }
+.app-sheet-dialog .ui-dialog-header > .icon-btn { flex: none; min-width: var(--app-tap); min-height: var(--app-tap); }
+.app-sheet-dialog .ui-dialog-content { padding: 0 1rem max(1.5rem, var(--app-safe-bottom, 0px)); }
+.app-sheet-dialog .ui-dialog-content .app-rows { margin-inline: -1rem; }
+.app-sheet-dialog--no-close .ui-dialog-header > .icon-btn { display: none; }
+@media (max-height: 48rem) {
+  @container style(--app-text-scale: 2) or style(--app-text-scale: 1.5) {
+    .app-dialog.app-sheet-dialog { height: 100dvh; margin: 0; }
+    /* Content at the bottom, but via an auto margin, so a sheet taller than the screen still scrolls to its top. */
+    .app-sheet-dialog .ui-dialog-surface { height: 100%; }
+    .app-sheet-dialog .ui-dialog-header { margin-top: auto; }
+  }
+}
+.app-confirm { display: flex; flex-direction: column; gap: 0.75rem; }
+.app-confirm__consequence { font-size: var(--app-text-body); }
+.app-confirm__body { display: flex; flex-direction: column; gap: 0.5rem; }
+.app-confirm__buttons { display: flex; flex-direction: column; gap: 0.5rem; }
+.app-confirm--destructive .app-button--primary { background: var(--app-mark); color: var(--app-paper); }
+.app-toast { position: absolute; left: 1rem; right: 1rem; bottom: calc(var(--app-safe-bottom, 0px) + 5.5rem); z-index: 30; padding: 0.75em 0.9em; background: var(--app-ink); color: var(--app-paper); border-radius: var(--app-radius); font-weight: 500; font-size: var(--app-text-body); }
+
+/* Result and share */
+.app-result { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem 1rem; container: app-result / inline-size; }
+/* Words break only when one is wider than the line. The display size stops growing at 14% of the
+   block's width, so a ten-letter word still fits a 320 px phone at 200% text. When the line holds
+   only a few display-size characters, longer words break at a hyphen. */
+.app-result__sentence { font-size: min(var(--app-text-display), 14cqi); line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: break-word; word-break: normal; hyphens: manual; }
+@container app-result (max-width: 16em) { .app-result__sentence { hyphens: auto; } }
+.app-result__ending { font-size: var(--app-text-body); color: var(--app-ink-2); }
+.app-result__actions { display: flex; flex-direction: column; gap: 0.5rem; }
+.app-result .app-rows { margin-inline: -1rem; }
+/* The share image is a fixed composition: it scales as a whole. Its type follows its own width
+   (16 px at 358 px wide, the width on a 390 px phone), never the phone's text size. */
+.app-share { position: relative; display: flex; flex-direction: column; width: 100%; aspect-ratio: 4 / 5; padding: 0; margin: 0; overflow: hidden; background: var(--app-paper); color: var(--app-ink); font-family: var(--app-font-sans); font-size: 16px; --app-text-scale: 1; container: app-share / inline-size; }
+.app-share__inner { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 3%; padding: 6%; font-size: calc(100cqw / 22.375); }
+/* The share screen: the image as large as the space allows, width and height, so none of it sits under the Share button. */
+.app-share-preview { flex: 1 1 0; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; margin: 1rem; }
+.app-share-preview > .app-share { flex: none; width: min(100cqw, 100cqh * 0.8); box-shadow: 0 0 0 1px var(--app-rule); }
+.app-share__head { display: flex; justify-content: space-between; gap: 1em; font-size: 0.85em; color: var(--app-ink-2); }
+.app-share__game { font-weight: 600; color: var(--app-ink); }
+.app-share__board { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; }
+.app-share__board > * { max-height: 100%; aspect-ratio: 1; }
+/* boardShape: the board takes the frame's free box and its child fits both its height and its width. */
+.app-share__board--square, .app-share__board--fill { flex: 1 1 0; align-items: center; container-type: size; }
+.app-share .app-share__board--square > * { width: min(100cqw, 100cqh); height: auto; max-width: 100%; max-height: 100%; aspect-ratio: 1; }
+.app-share .app-share__board--fill > * { width: 100%; height: 100%; max-height: 100%; aspect-ratio: auto; }
+.app-share__handle { font-size: 0.85em; font-family: var(--app-font-mono); color: var(--app-ink); overflow-wrap: anywhere; }
+.app-share__foot { display: flex; flex-wrap: wrap; gap: 0.2em 1em; font-size: 0.75em; color: var(--app-ink-2); padding-inline-end: 4.5em; }
+.app-share__quote { position: relative; padding-inline-start: 1.1em; font-family: var(--app-font-voice); font-size: 1.15em; line-height: 1.35; }
+.app-share__quote::before { content: "\201C"; position: absolute; left: 0; top: -0.15em; font-size: 2em; line-height: 1; color: var(--app-mark); }
+/* A long quote never squeezes the surface: the words stop at two lines with an ellipsis, the speaker at one, and a
+   surface keeps at least a third of the image. */
+.app-share__quote p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.app-share__quote footer { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.app-share__board--square, .app-share__board--fill { min-height: 33%; }
+.app-share__quote footer { margin-top: 0.4em; font-family: var(--app-font-sans); font-size: 0.75em; color: var(--app-ink-2); }
+.app-share__caption { display: flex; flex-direction: column; gap: 0.2em; }
+.app-share__sentence { font-size: 1.35em; font-weight: 600; line-height: 1.15; }
+.app-share__players { font-size: 0.85em; color: var(--app-ink-2); }
+.app-share__detail { display: flex; flex-wrap: wrap; gap: 0.2em 0.8em; font-size: 0.85em; color: var(--app-ink-2); }
+.app-share--won > .app-share__inner { border-top: 0.5em solid var(--app-accent); }
+.app-share--lost > .app-share__inner { border-top: 0.5em solid var(--app-ink); }
+.app-share--drawn > .app-share__inner { border-top: 0.5em double var(--app-ink-2); }
+.app-share__mark { position: absolute; right: 6%; bottom: 6%; height: 1.5em; }
+
+/* Replay */
+.app-replay-controls { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; padding: 0.25rem 0.5rem; }
+.app-replay-controls > .app-icon-button, .app-replay-controls__play { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
+.app-replay-controls .app-icon-button { padding-inline: 0; }
+.app-replay-controls__play .app-icon-button { background: var(--app-ink); color: var(--app-paper); width: 100%; max-width: 3.5rem; }
+.app-replay-controls--compact { padding: 0; gap: 0.15rem; }
+.app-replay-controls--compact .app-icon-button { padding-block: 0.1em; }
+/* Compact replay footer: transport, view switch and share in one row where the line holds 24 or more
+   characters of body text (a 390 px phone at 100%); otherwise two rows, transport on the first and the
+   view switch and share on the second. Never more than two: the switch's segments do not wrap. */
+.app-replay-footer { display: flex; flex-direction: column; container: app-replay-footer / inline-size; }
+.app-replay-footer .app-strip__input { display: block; }
+.app-replay-footer__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.25rem; padding: 0.1rem 0.25rem 0.2rem; }
+.app-replay-footer__controls { flex: 1 1 calc(4 * var(--app-tap)); min-width: 0; }
+.app-replay-footer__extra { flex: 0 1 auto; display: flex; align-items: center; gap: 0.25rem; min-width: 0; margin-inline-start: auto; }
+.app-replay-footer__extra .app-view-switch { flex: 0 1 auto; }
+.app-replay-footer__extra .app-view-switch__options { flex-wrap: nowrap; }
+.app-replay-footer__extra .app-view-switch__option { flex: 1 1 auto; min-width: var(--app-tap); padding: 0.15em 0.45em; font-size: var(--app-text-small); }
+@container app-replay-footer (max-width: 24em) {
+  .app-replay-footer__controls { flex-basis: 100%; }
+  .app-replay-footer__extra { flex: 1 1 100%; margin-inline-start: 0; }
+  .app-replay-footer__extra .app-view-switch { flex: 1 1 auto; }
+}
+.app-strip { position: relative; min-height: var(--app-tap); flex: none; margin-inline: 1rem; }
+.app-strip__marks { position: absolute; inset: 0 0 0.4rem 0; display: flex; align-items: flex-end; pointer-events: none; }
+.app-strip__mark { flex: 1 1 0; min-width: 0; height: 0.5rem; border-left: 1px solid var(--app-paper); background: var(--app-rule); }
+.app-strip__mark--words { height: 1.15rem; background: var(--app-ink-2); }
+.app-strip__mark--current { height: 1.75rem; background: var(--app-mark); }
+.app-strip__input { position: relative; width: 100%; height: var(--app-tap); margin: 0; -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+.app-strip__input::-webkit-slider-runnable-track { background: transparent; height: var(--app-tap); }
+.app-strip__input::-moz-range-track { background: transparent; height: var(--app-tap); }
+.app-strip__input::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 2.5rem; margin-top: 2px; background: var(--app-ink); border: 2px solid var(--app-paper); border-radius: 0; }
+.app-strip__input::-moz-range-thumb { width: 4px; height: 2.25rem; background: var(--app-ink); border: 2px solid var(--app-paper); border-radius: 0; }
+.app-step-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2em 0.6em; padding: 0.6rem 1rem 0; flex: none; }
+.app-step-header__label { font: 600 var(--app-text-title)/1.2 var(--app-font-mono); }
+.app-step-header__who { flex: 1 1 6em; min-width: 0; color: var(--app-ink-2); font-size: var(--app-text-body); }
+.app-step-header__position { font-family: var(--app-font-mono); font-size: var(--app-text-small); color: var(--app-ink-2); }
+.app-reasoning { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.25rem 1rem 0.5rem; flex: 1 1 auto; min-height: 6em; }
+.app-reasoning__speaker { font-size: var(--app-text-small); color: var(--app-ink-2); }
+.app-reasoning__scroll { flex: 1 1 auto; min-height: 0; max-height: var(--app-reasoning-max, 16em); overflow-y: auto; overscroll-behavior: contain; padding-inline-start: 1.1em; position: relative;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25em), transparent); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25em), transparent); padding-bottom: 1.25em; }
+.app-reasoning__words { font-family: var(--app-font-voice); font-size: var(--app-text-voice); line-height: 1.42; }
+.app-reasoning__scroll::before { content: "\201C"; position: absolute; left: 0; top: -0.1em; font-family: var(--app-font-voice); font-size: calc(2.2 * var(--app-text-voice)); line-height: 1; color: var(--app-mark); }
+.app-reasoning__line { font-size: var(--app-text-name); font-weight: 500; }
+/* Fitted reasoning: never less than two lines of words and the "more" cue, which sits on the fade. */
+.app-reasoning--fit { position: relative; flex: 1 1 0; min-height: auto; padding-top: 0.15rem; padding-bottom: 0; }
+.app-reasoning--fit.app-reasoning--words { min-height: calc(0.15rem + 2 * 1.32 * var(--app-text-name) + var(--app-tap)); }
+.app-reasoning--fit .app-reasoning__words { font-size: var(--app-text-name); line-height: 1.32; }
+.app-reasoning--fit .app-reasoning__scroll { flex: 1 1 0; max-height: none; min-height: calc(2 * 1.32 * var(--app-text-name) + var(--app-tap)); padding-bottom: var(--app-tap);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--app-tap)), transparent calc(100% - 0.5rem)); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--app-tap)), transparent calc(100% - 0.5rem)); }
+/* Fitted, without words: the line and one action, a step smaller, so both stay above the fold. */
+.app-reasoning--fit:not(.app-reasoning--words) { flex: 0 0 auto; gap: 0.15rem; padding-bottom: 0.25rem; }
+.app-reasoning--fit .app-reasoning__line { font-size: var(--app-text-small); line-height: 1.3; }
+.app-reasoning--fit .app-reasoning__action .app-button--link { min-height: var(--app-tap); padding-block: 0; font-size: var(--app-text-small); text-align: start; }
+.app-reasoning__more { position: absolute; right: 1rem; bottom: 0; display: inline-flex; align-items: center; gap: 0.2em; min-height: var(--app-tap); padding: 0 0.15em 0 0.5em; background: var(--app-paper); color: var(--app-ink); font-size: var(--app-text-small); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; border-radius: var(--app-radius); }
+.app-named-token { font-style: normal; font-family: var(--app-font-mono); font-size: 0.86em; border-bottom: 2px solid var(--app-mark); }
+
+/* Notation */
+.app-notation { border-top: 1px solid var(--app-rule); flex: none; }
+.app-notation--scroll { max-height: calc(var(--app-notation-rows, 8) * 2.3 * var(--app-text-notation)); overflow-y: auto; }
+.app-notation__row { display: grid; grid-template-columns: var(--app-notation-columns, 3.5em 1fr 1fr); border-bottom: 1px solid var(--app-rule); font: var(--app-text-notation)/1.3 var(--app-font-mono); }
+.app-notation__row > * { display: flex; align-items: center; min-height: 2.25em; min-width: 0; padding: 0.25em 0.75em; overflow-wrap: anywhere; }
+.app-notation__row > * + * { border-inline-start: 1px solid var(--app-rule); }
+.app-notation__number { color: var(--app-ink-2); padding-inline-start: 1rem !important; }
+.app-notation__cell { width: 100%; text-align: start; }
+.app-notation__cell--current { background: var(--app-ink); color: var(--app-paper); font-weight: 600; }
+.app-notation__cell--next { box-shadow: inset 0 -3px 0 var(--app-mark); }
+.app-notation__quote { color: var(--app-mark); font-family: var(--app-font-voice); font-size: 1.25em; line-height: 0.6; margin-inline-start: 0.35em; }
+.app-notation__empty { padding: 0.75rem 1rem; color: var(--app-ink-2); border-top: 1px solid var(--app-rule); border-bottom: 1px solid var(--app-rule); }
+
+/* Sign-in */
+.app-form { display: flex; flex-direction: column; gap: 0.5rem; }
+.app-label { display: block; font-size: var(--app-text-body); font-weight: 600; }
+.app-input { width: 100%; min-height: max(var(--app-tap), 3.05em); padding: 0.4em 0.8em; border: 1.5px solid var(--app-ink); border-radius: var(--app-radius); background: var(--app-paper); color: var(--app-ink); font-size: var(--app-text-button); }
+.app-input--error { border-width: 3px; border-color: var(--app-mark); }
+.app-input-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch; }
+.app-input-row .app-input { flex: 1 1 10em; min-width: 0; }
+.app-field-error { color: var(--app-mark); font-weight: 600; font-size: var(--app-text-body); }
+.app-provider-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: max(var(--app-tap), 3.05em); padding: 0.45em 1em; border: 1.5px solid var(--app-ink) !important; border-radius: var(--app-radius); font-size: var(--app-text-button) !important; font-weight: 600; text-align: center !important; }
+.app-provider-button:disabled { opacity: 0.45; }
+.app-code { position: relative; }
+.app-code__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; z-index: 1; }
+.app-code__boxes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+.app-code__box { display: flex; align-items: center; justify-content: center; min-height: 2.25em; border: 1.5px solid var(--app-ink); border-radius: var(--app-radius); font: 500 var(--app-text-code)/1 var(--app-font-mono); }
+.app-code__input:focus-visible + .app-code__boxes .app-code__box--next { outline: 3px solid var(--app-ink); outline-offset: 1px; }
+.app-code--error .app-code__box { border-color: var(--app-mark); border-width: 2.5px; }
+.app-choice__options { display: flex; flex-direction: column; border-top: 1px solid var(--app-rule); margin-top: 0.4rem; }
+.app-choice__option { position: relative; display: flex; align-items: center; gap: 0.75em; min-height: max(var(--app-tap), 3.1em); padding: 0.3em 0; border-bottom: 1px solid var(--app-rule); font-size: var(--app-text-body); cursor: pointer; }
+.app-choice__option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.app-choice__radio, .app-radio { width: 1.4em; height: 1.4em; border: 1.5px solid var(--app-ink); border-radius: 50%; flex: none; position: relative; }
+.app-choice__option--on .app-choice__radio::after, .app-radio--on::after { content: ""; position: absolute; inset: 0.25em; border-radius: 50%; background: var(--app-ink); }
+.app-choice__option:has(input:focus-visible) { outline: 3px solid var(--app-ink); outline-offset: -3px; }
+.app-choice--error .app-choice__options { border-top-color: var(--app-mark); }
+.app-search { display: flex; flex-direction: column; gap: 0.4rem; }
+.app-search__row { display: flex; align-items: stretch; gap: 0.25rem; }
+.app-search__input { flex: 1 1 auto; min-width: 0; min-height: var(--app-tap); padding: 0.15em 0.6em; font-size: var(--app-text-body); line-height: 1.2; }
+.app-search__input::-webkit-search-cancel-button, .app-search__input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+.app-search__clear { align-self: center; }
+.app-search__empty { font-size: var(--app-text-body); color: var(--app-ink-2); }
+.app-text-field { display: flex; flex-direction: column; gap: 0.3rem; }
+.app-text-field__optional { font-weight: 400; color: var(--app-ink-2); font-size: var(--app-text-small); margin-inline-start: 0.4em; }
+.app-text-field__input { font-size: var(--app-text-body); min-height: var(--app-tap); padding: 0.3em 0.7em; line-height: 1.3; }
+textarea.app-text-field__input { resize: vertical; font-family: inherit; }
+.app-legal { font-size: var(--app-text-small); color: var(--app-ink-2); }
+.app-legal a { color: var(--app-ink); text-underline-offset: 2px; }
+
+/* View switch: two or three segments, native radios */
+.app-view-switch { display: flex; min-width: 0; }
+.app-view-switch--grow { flex: 1 1 auto; }
+.app-view-switch__options { display: flex; flex-wrap: nowrap; flex: 1 1 auto; gap: 1.5px; min-width: 0; border: 1.5px solid var(--app-ink); border-radius: var(--app-radius); background: var(--app-ink); overflow: hidden; }
+.app-view-switch__option { position: relative; flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: var(--app-tap); min-width: 0; padding: 0.15em 0.5em; background: var(--app-paper); color: var(--app-ink); font-size: var(--app-text-small); font-weight: 500; line-height: 1.15; text-align: center; overflow-wrap: anywhere; cursor: pointer; }
+.app-view-switch__option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.app-view-switch__option--on { background: var(--app-ink); color: var(--app-paper); font-weight: 600; }
+.app-view-switch__option:has(input:focus-visible) { outline: 3px solid var(--app-mark); outline-offset: -5px; }
+
+/* Settings */
+.app-switch { width: 2.9em; height: 1.75em; border: 1.5px solid var(--app-ink); border-radius: 1em; position: relative; flex: none; display: inline-block; }
+.app-switch::after { content: ""; position: absolute; top: 0.18em; left: 0.18em; width: 1.2em; height: 1.2em; border-radius: 50%; background: var(--app-ink-2); transition: left var(--app-motion-move) var(--app-ease); }
+.app-switch--on { background: var(--app-ink); }
+.app-switch--on::after { left: 1.38em; background: var(--app-paper); }
+.app-swatch { display: grid; grid-template-columns: repeat(2, 0.9em); grid-template-rows: repeat(2, 0.9em); outline: 1px solid var(--app-ink-2); }
+.app-swatch i:nth-child(1), .app-swatch i:nth-child(4) { background: var(--app-square-light); }
+.app-swatch i:nth-child(2) { background: var(--app-square-dark); }
+.app-swatch i:nth-child(3) { background: var(--app-paper); }
+.app-rule__term { font-weight: 600; }
+.app-rule__line { color: var(--app-ink); }
+
+/* Shared transitions. Durations are tokens, and zero under reduced motion. */
+.app-fade-in { animation: app-fade-in var(--app-motion-sheet) var(--app-ease) both; }
+.app-sheet-rise { animation: app-sheet-rise var(--app-motion-sheet) var(--app-ease) both; }
+.app-reveal { animation: app-reveal var(--app-motion-reveal) var(--app-ease) both; }
+.app-settle { animation: app-fade-in var(--app-motion-result) var(--app-ease) both; }
+.app-pending { animation: app-pending var(--app-motion-pending) steps(2, start) infinite; }
+@keyframes app-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes app-sheet-rise { from { transform: translateY(1.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes app-reveal { from { transform: scale(0.94); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes app-pending { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .app-fade-in, .app-sheet-rise, .app-reveal, .app-settle, .app-pending { animation: none; } }
+.app-reduced-motion :is(.app-fade-in, .app-sheet-rise, .app-reveal, .app-settle, .app-pending) { animation: none; }
+.app-theme-scope { display: contents; }
