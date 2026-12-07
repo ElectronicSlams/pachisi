@@ -135,3 +135,9 @@
 .app-captured__items .catalogue-apps-piece { width: 0.9em; height: 0.9em; margin: 0.15em; box-shadow: none; }
 .catalogue-apps-dense { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 .catalogue-apps-street { font-weight: 600; }
+/* Phone-width catalogue: wide demos scroll or clip inside their own section, never the page.
+   The three site sections hold desktop compositions wider than a phone; that overflow predates
+   the app walls and is clipped here until those demos get a phone layout. */
+.catalogue-apps-tokens { max-width: 100%; min-width: 0; }
+#apps-kit, #apps-chess, #apps-rps, #apps-holdem, #apps-go { min-width: 0; overflow-x: clip; }
+#site-watching, #site-identity, #site-playing { min-width: 0; overflow-x: clip; }
